@@ -192,9 +192,8 @@
   }
   .radio-btn input:focus-visible + label, .check-btn input:focus-visible + label { outline: 3px solid #c2952b; outline-offset: 2px; }
 
-  /* Isian rincian muncul hanya saat memilih "Ada" */
-  .rincian { margin-top: 8px; display: none; }
-  .form-group:has(input[value="Ada"]:checked) .rincian { display: block; }
+  .rincian { margin-top: 12px; }
+  .rincian textarea { min-height: 72px; }
   .biaya { display: grid; gap: 10px; margin-bottom: 20px; }
   .biaya div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 16px; padding-bottom: 10px; border-bottom: 1px solid var(--line); }
   .biaya dt { color: var(--text-muted); }
@@ -980,12 +979,7 @@ function buildDataAudit() {
     {
       title: 'Siswa belum punya wawancara orang tua',
       count: siswa.filter(s => !ortu.some(o => o.siswaId === s.id)).length,
-      detail: 'Lengkapi data wali agar berkas peserta siap diputuskan.'
-    },
-    {
-      title: 'Siswa belum ada keputusan',
-      count: siswa.filter(s => !s.keputusan || s.keputusan === 'Menunggu').length,
-      detail: 'Peserta ini masih perlu keputusan akhir panitia.'
+      detail: 'Lengkapi data wali agar berkas peserta lengkap.'
     },
     {
       title: 'Siswa belum ditempatkan halaqah',
@@ -1056,7 +1050,7 @@ function mapSiswaFromRemote(row) {
     trauma: row.trauma || '',
     catatanWawancara: row.catatan_wawancara || '',
     halaqah: row.halaqah || '',
-    keputusan: row.keputusan || 'Menunggu',
+    keputusan: row.keputusan || 'Diterima',
     namaPetugas: row.nama_petugas || '',
     tanggalWawancara: row.tanggal_wawancara || '',
     petugasId: row.petugas_id || '',
@@ -1123,7 +1117,7 @@ function siswaToRemoteRow(s) {
     trauma: s.trauma || null,
     catatan_wawancara: s.catatanWawancara || null,
     halaqah: s.halaqah || null,
-    keputusan: s.keputusan || 'Menunggu',
+    keputusan: s.keputusan || 'Diterima',
     nama_petugas: currentUser?.email || s.namaPetugas || null,
     petugas_id: currentUser?.id || null,
     tanggal_wawancara: s.tanggalWawancara || null
@@ -1938,6 +1932,7 @@ const BIAYA = {
   batasUangMuka: '2028-05-15',
   spp: [800000, 1000000, 1200000],
 };
+const HALAQAH = ["Qur'an Lanjut", "Qur'an Dasar", "Iqra'"];
 const PANGKAL_LAMA = 5000000; // kesepakatan sebelum kolom uang_pangkal ada
 
 function pangkalOrtu(o) { return Number(o.uangPangkal) || PANGKAL_LAMA; }
@@ -1974,10 +1969,19 @@ function pilihan(label, name, opsi, nilai, wajib = true) {
 // "Tidak ada" / "Ada" + rincian. Tersimpan sebagai satu teks: "Tidak ada" atau rinciannya.
 function pilihanAda(label, name, contoh, nilai) {
   const status = !nilai ? '' : nilai === 'Tidak ada' ? 'Tidak ada' : 'Ada';
-  return pilihan(label, name, ['Tidak ada', 'Ada'], status).replace(/<\/div>\s*$/, `
-      <input type="text" class="rincian" id="${name}Rincian" aria-label="Rincian ${esc(label)}" placeholder="${esc(contoh)}" value="${status === 'Ada' ? esc(nilai) : ''}">
+  // Fungsi, bukan teks, supaya tanda "$" dalam jawaban tidak ditafsirkan replace()
+  return pilihan(label, name, ['Tidak ada', 'Ada'], status).replace(/<\/div>\s*$/, () => `
+      <div class="rincian" ${status === 'Ada' ? '' : 'hidden'}>
+        <label for="${name}Rincian">Keterangan ${esc(label.toLowerCase())} <span class="req">*</span></label>
+        <textarea id="${name}Rincian" placeholder="${esc(contoh)}">${status === 'Ada' ? esc(nilai) : ''}</textarea>
+      </div>
     </div>`);
 }
+
+document.addEventListener('change', e => {
+  const rincian = e.target.type === 'radio' && e.target.closest('.form-group')?.querySelector('.rincian');
+  if (rincian) rincian.hidden = e.target.value !== 'Ada';
+});
 
 function nilaiAda(name) {
   return getRadioVal(name) === 'Ada' ? document.getElementById(name + 'Rincian').value.trim() : getRadioVal(name);
@@ -2072,8 +2076,7 @@ function renderSiswaForm() {
 
     <div class="card">
       <div class="card-title">Hasil</div>
-      ${pilihan('Penempatan Halaqah', 'halaqah', [['1','Halaqah 1'],['2','Halaqah 2'],['3','Halaqah 3'],['Belum Ditentukan','Belum Ditentukan']], data.halaqah || 'Belum Ditentukan')}
-      ${pilihan('Keputusan Penerimaan', 'keputusan', ['Diterima','Diterima Bersyarat','Ditolak','Menunggu'], data.keputusan || 'Menunggu')}
+      ${pilihan('Penempatan Halaqah', 'halaqah', HALAQAH, data.halaqah, false)}
       <div class="form-group">
         <label for="catatanWawancara">Catatan <span class="hint">(opsional)</span></label>
         <textarea id="catatanWawancara">${esc(data.catatanWawancara)}</textarea>
@@ -2114,9 +2117,9 @@ async function saveSiswa() {
     [hafalan, "Kemampuan menghafal Al-Qur'an wajib dipilih"],
     [hobi, 'Hobi wajib diisi'],
     [citaCita, 'Cita-cita wajib diisi'],
-    [kesehatan, 'Riwayat penyakit wajib dipilih; bila ada, tulis rinciannya'],
-    [alergi, 'Alergi wajib dipilih; bila ada, tulis rinciannya'],
-    [trauma, 'Trauma wajib dipilih; bila ada, tulis rinciannya'],
+    [kesehatan, 'Riwayat penyakit wajib dipilih; bila ada, tulis keterangannya'],
+    [alergi, 'Alergi wajib dipilih; bila ada, tulis keterangannya'],
+    [trauma, 'Trauma wajib dipilih; bila ada, tulis keterangannya'],
   ])) return;
 
   // Cek duplikat — jangan wawancara 1 siswa 2x (kecuali mode edit)
@@ -2125,7 +2128,6 @@ async function saveSiswa() {
     if (dup) { showToast(`${namaLengkap} sudah punya data wawancara!`); return; }
   }
 
-  const halaqahRaw = getRadioVal('halaqah');
   // Jawaban dari form versi lama (umur, asal sekolah, dll.) ikut dipertahankan
   const lama = DB.siswa.find(s => s.id === _editSiswaId) || {};
 
@@ -2144,8 +2146,8 @@ async function saveSiswa() {
     alergi,
     trauma,
     catatanWawancara: document.getElementById('catatanWawancara').value,
-    halaqah: halaqahRaw === 'Belum Ditentukan' ? '' : halaqahRaw,
-    keputusan: getRadioVal('keputusan'),
+    halaqah: getRadioVal('halaqah'),
+    keputusan: 'Diterima', // yang didata memang sudah diterima
     namaPetugas: lama.namaPetugas || currentUser?.email || '',
     tanggalWawancara: lama.tanggalWawancara || hariIni(),
     createdAt: lama.createdAt || new Date().toISOString(),
@@ -2432,9 +2434,9 @@ async function saveOrtu() {
     [namaOrtu, 'Nama ortu/wali wajib diisi'],
     [hubunganOrtu, 'Hubungan wajib dipilih'],
     [jenisTest, 'Jenis test wajib dipilih'],
-    [kesehatanAnak, 'Riwayat penyakit wajib dipilih; bila ada, tulis rinciannya'],
-    [alergiAnak, 'Alergi wajib dipilih; bila ada, tulis rinciannya'],
-    [traumaAnak, 'Trauma wajib dipilih; bila ada, tulis rinciannya'],
+    [kesehatanAnak, 'Riwayat penyakit wajib dipilih; bila ada, tulis keterangannya'],
+    [alergiAnak, 'Alergi wajib dipilih; bila ada, tulis keterangannya'],
+    [traumaAnak, 'Trauma wajib dipilih; bila ada, tulis keterangannya'],
     [kerjasamaSanksi, 'Komitmen dengan aturan wajib dipilih'],
     [pembayaranPangkal, 'Pembayaran uang pangkal wajib dipilih'],
     [spp, 'Pilihan SPP wajib dipilih'],
@@ -2534,11 +2536,7 @@ function renderRekap() {
     'MA': siswa.filter(s=>s.tingkatan==='MA'),
   };
 
-  const halaqahCount = {1:0, 2:0, 3:0};
-  siswa.forEach(s => { if(s.halaqah) halaqahCount[s.halaqah] = (halaqahCount[s.halaqah]||0)+1; });
 
-  const keputusanCount = {};
-  siswa.forEach(s => { keputusanCount[s.keputusan||'Menunggu'] = (keputusanCount[s.keputusan||'Menunggu']||0)+1; });
 
   const sppCount = {};
   ortu.forEach(o => { if(o.spp) sppCount[o.spp] = (sppCount[o.spp]||0)+1; });
@@ -2546,7 +2544,7 @@ function renderRekap() {
   // Daftar Seluruh Peserta (hasil wawancara) — filter & pencarian
   const rekapQ = normalizeText(rekapSearch);
   const rekapList = (rekapFilter === 'Semua' ? siswa : siswa.filter(s => s.tingkatan === rekapFilter))
-    .filter(s => !rekapQ || [s.namaLengkap, s.asalSekolah, s.tingkatan, s.jenisTest, s.keputusan, s.namaPetugas].some(v => normalizeText(v).includes(rekapQ)));
+    .filter(s => !rekapQ || [s.namaLengkap, s.asalSekolah, s.tingkatan, s.jenisTest, s.halaqah, s.namaPetugas].some(v => normalizeText(v).includes(rekapQ)));
 
   document.getElementById('main-content').innerHTML = `
     <div class="page-header">
@@ -2623,29 +2621,12 @@ function renderRekap() {
       <table class="rekap-table">
         <thead><tr><th>Halaqah</th><th>Jumlah</th></tr></thead>
         <tbody>
-          ${[1,2,3].map(h => `
-            <tr><td>Halaqah ${h}</td><td><strong>${halaqahCount[h]||0}</strong></td></tr>
+          ${HALAQAH.map(h => `
+            <tr><td>${esc(h)}</td><td><strong>${siswa.filter(s => s.halaqah === h).length}</strong></td></tr>
           `).join('')}
           <tr><td>Belum Ditentukan</td><td><strong>${siswa.filter(s=>!s.halaqah).length}</strong></td></tr>
         </tbody>
       </table>
-    </div>
-
-    <!-- KEPUTUSAN -->
-    <div class="card">
-      <div class="card-title"><span class="material-symbols-outlined" style="font-size:15px;vertical-align:middle;line-height:1">task_alt</span> Status Keputusan</div>
-      <div style="overflow-x:auto">
-        <table class="rekap-table">
-          <thead><tr><th>Status</th><th>Jumlah</th></tr></thead>
-          <tbody>
-            ${['Diterima','Diterima Bersyarat','Menunggu','Ditolak'].map(k => `
-              <tr><td>${k}</td><td><strong>${keputusanCount[k]||0}</strong></td></tr>
-            `).join('')}
-          </tbody>
-        </table>
-      </div>
-    </div>
-
     </div>
 
     <!-- SPP -->
@@ -2661,6 +2642,7 @@ function renderRekap() {
           </tbody>
         </table>
       </div>
+    </div>
     </div>
 
     <!-- DAFTAR LENGKAP / HASIL WAWANCARA -->
@@ -2701,7 +2683,7 @@ function renderRekap() {
                   </div>
                   <div class="peserta-meta" style="margin-top:2px">
                     ${s.asalSekolah ? `<span>${esc(s.asalSekolah)}</span>` : ''}
-                    ${s.halaqah ? `<span>Halaqah ${esc(s.halaqah)}</span>` : ''}
+                    ${s.halaqah ? `<span>${esc(s.halaqah)}</span>` : ''}
                   </div>
                 </div>
                 <div class="peserta-actions">
@@ -2775,17 +2757,13 @@ function printSiswa(id) {
       </div>
 
       <div style="margin-bottom:20px; padding:12px; background:#f0f9f4; border:2px solid #1a5c3a; border-radius:6px">
-        <h3 style="font-size:12px;font-weight:700;text-transform:uppercase;color:#1a5c3a;margin-bottom:10px">D. Hasil Penilaian & Keputusan</h3>
+        <h3 style="font-size:12px;font-weight:700;text-transform:uppercase;color:#1a5c3a;margin-bottom:10px">D. Hasil Penilaian</h3>
         <div style="display:flex;gap:20px;align-items:center;flex-wrap:wrap">
           <div>
             <div style="font-size:11px;color:#555;margin-bottom:4px">Penempatan Halaqah</div>
             <div style="display:inline-block;padding:6px 20px;border:2px solid #1a5c3a;border-radius:4px;font-size:18px;font-weight:700;color:#1a5c3a">
-              ${s.halaqah ? `Halaqah ${s.halaqah}` : 'Belum Ditentukan'}
+              ${esc(s.halaqah || 'Belum Ditentukan')}
             </div>
-          </div>
-          <div>
-            <div style="font-size:11px;color:#555;margin-bottom:4px">Keputusan</div>
-            <div style="font-size:15px;font-weight:700;color:${s.keputusan==='Diterima'?'#1a5c3a':s.keputusan==='Ditolak'?'#c0392b':'#d97706'}">${s.keputusan||'Menunggu'}</div>
           </div>
         </div>
       </div>
@@ -2912,7 +2890,6 @@ function printRekap() {
             <th style="padding:6px 8px;text-align:left">Tingkatan</th>
             <th style="padding:6px 8px;text-align:left">Baca Al-Qur'an</th>
             <th style="padding:6px 8px;text-align:center">Halaqah</th>
-            <th style="padding:6px 8px;text-align:center">Keputusan</th>
             <th style="padding:6px 8px;text-align:center">SPP</th>
           </tr>
         </thead>
@@ -2924,8 +2901,7 @@ function printRekap() {
               <td style="padding:5px 8px;font-weight:500">${s.namaLengkap}</td>
               <td style="padding:5px 8px">${s.tingkatan}</td>
               <td style="padding:5px 8px">${esc(s.bacaQuran||'—')}</td>
-              <td style="padding:5px 8px;text-align:center">${s.halaqah||'—'}</td>
-              <td style="padding:5px 8px;text-align:center">${s.keputusan||'Menunggu'}</td>
+              <td style="padding:5px 8px;text-align:center">${esc(s.halaqah||'—')}</td>
               <td style="padding:5px 8px;text-align:center">${ortuData&&ortuData.spp?formatRupiah(ortuData.spp):'—'}</td>
             </tr>`;
           }).join('')}
@@ -3036,8 +3012,8 @@ async function exportExcel() {
     s.tanggalLahir||'', s.asalSekolah, s.bacaQuran||'', s.hafalan||'',
     s.detailHafalan||'', s.pengarah||'', s.pengarahLain||'',
     s.kesiapan||'', s.catatanWawancara||'',
-    s.halaqah ? `Halaqah ${s.halaqah}` : 'Belum Ditentukan',
-    s.keputusan||'Menunggu', s.namaPetugas||'', s.tanggalWawancara||'',
+    s.halaqah || 'Belum Ditentukan',
+    s.keputusan||'Diterima', s.namaPetugas||'', s.tanggalWawancara||'',
     s.createdAt ? s.createdAt.split('T')[0] : '',
     s.updatedAt ? s.updatedAt.split('T')[0] : '',
     s.hobi||'', s.citaCita||'', s.kesehatan||'', s.alergi||'', s.trauma||''
@@ -3099,16 +3075,8 @@ async function exportExcel() {
     ['MA', ma],
     [],
     ['PENEMPATAN HALAQAH', ''],
-    ['Halaqah 1', siswa.filter(s=>s.halaqah==='1').length],
-    ['Halaqah 2', siswa.filter(s=>s.halaqah==='2').length],
-    ['Halaqah 3', siswa.filter(s=>s.halaqah==='3').length],
+    ...HALAQAH.map(h => [h, siswa.filter(s => s.halaqah === h).length]),
     ['Belum Ditentukan', siswa.filter(s=>!s.halaqah).length],
-    [],
-    ['STATUS KEPUTUSAN', ''],
-    ['Diterima', siswa.filter(s=>s.keputusan==='Diterima').length],
-    ['Diterima Bersyarat', siswa.filter(s=>s.keputusan==='Diterima Bersyarat').length],
-    ['Menunggu', siswa.filter(s=>!s.keputusan||s.keputusan==='Menunggu').length],
-    ['Ditolak', siswa.filter(s=>s.keputusan==='Ditolak').length],
     [],
     ['PILIHAN SPP', ''],
     ...daftarSpp(ortu).map(n => [`${formatRupiah(n)}/bulan`, ortu.filter(o => Number(o.spp) === n).length]),
@@ -3195,7 +3163,7 @@ async function importExcel(e) {
         pengarahLain: r[12]||'',
         kesiapan: r[13]||'',
         catatanWawancara: r[14]||'',
-        halaqah: r[15] ? String(r[15]).replace(/Halaqah |Belum Ditentukan/, '') : '',
+        halaqah: r[15] ? String(r[15]).replace('Belum Ditentukan', '') : '',
         keputusan: r[16]||'',
         namaPetugas: r[17]||'',
         tanggalWawancara: r[18]||'',
