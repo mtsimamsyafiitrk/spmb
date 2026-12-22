@@ -577,8 +577,10 @@ async function loadXLSX() {
 }
 
 // Isi dengan Project URL dan anon public key dari Supabase Project Settings > API.
-const SUPABASE_URL = 'https://sdvsrqqwoahfbfublwpl.supabase.co';
-const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNkdnNycXF3b2FoZmJmdWJsd3BsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzc2OTExODYsImV4cCI6MjA5MzI2NzE4Nn0.OByh8cWeTz-cxlUq2Rf1kWGuq4tYKLaXECU0rZU1bAo';
+const SUPABASE_URL = 'https://jpopwsbezrznluwalgbe.supabase.co';
+const SUPABASE_ANON_KEY = 'sb_publishable_yGFNQx4FlztN9srbmIruSQ_8gmY_DI4';
+// Project ini dipakai bersama aplikasi ujian tahfidz; sesi login SPMB disimpan terpisah
+const SUPABASE_OPSI = { auth: { storageKey: 'spmb-auth' } };
 const SUPABASE_READY = SUPABASE_URL.startsWith('https://') && SUPABASE_ANON_KEY.length > 30;
 // Supabase JS v2 bisa ter-export sebagai window.supabase.createClient
 // atau window.supabase.default.createClient tergantung CDN/bundler
@@ -588,9 +590,9 @@ function _createSupabaseClient() {
     const sb = window.supabase;
     if (!sb) return null;
     if (typeof sb.createClient === 'function')
-      return sb.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+      return sb.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, SUPABASE_OPSI);
     if (sb.default && typeof sb.default.createClient === 'function')
-      return sb.default.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+      return sb.default.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, SUPABASE_OPSI);
     return null;
   } catch(e) {
     console.error('Supabase init error:', e);
@@ -1158,19 +1160,11 @@ function ortuToRemoteRow(o) {
 }
 
 let _realtimeDebounceTimer = null;
-let _sppMigrated = false;
 
 async function loadSupabaseData({ rerender = true, force = false } = {}) {
   if (!usingSupabase() || isLoadingRemote) return;
   isLoadingRemote = true;
   try {
-    if (!_sppMigrated) {
-      try {
-        await supabaseClient.from('wawancara_ortu').update({ spp: 800000 }).eq('spp', 700000);
-        _sppMigrated = true;
-      } catch(e) { console.warn('migrasi spp 700→800:', e); }
-    }
-
     const lastSync = await getLastSync('last_full_sync');
     const isIncremental = !force && lastSync !== null;
 
