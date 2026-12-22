@@ -488,7 +488,7 @@
   /* ── SLIP TANDA DITERIMA (cetak A4) ── */
   @page slip { size: A4; margin: 10mm; }
   .slip {
-    page: slip; box-sizing: border-box; max-width: 190mm; min-height: 270mm; margin: 0 auto;
+    page: slip; box-sizing: border-box; max-width: 188mm; min-height: 270mm; margin: 0 auto;
     display: flex; flex-direction: column;
     border: 1.5px solid var(--primary-dark); outline: 1px solid #b8933a; outline-offset: -5px;
     color: var(--text); font-size: 11.5px; line-height: 1.45;
@@ -826,9 +826,6 @@ async function initLocalCache() {
     _memCache.peserta = peserta;
     _memCache.siswa = siswa;
     _memCache.ortu = ortu;
-    let _localSppChanged = false;
-    _memCache.ortu.forEach(o => { if (o.spp === '700000') { o.spp = '800000'; _localSppChanged = true; } });
-    if (_localSppChanged) idbPutAll('ortu', _memCache.ortu);
   } catch (e) {
     console.warn('initLocalCache error:', e);
   }
@@ -1165,8 +1162,8 @@ function mapOrtuFromRemote(row, siswaList = []) {
     kerjasamaSanksi: row.kerjasama_sanksi || '',
     catatanPendidikan: row.catatan_pendidikan || '',
     pembayaranPangkal: row.pembayaran_pangkal || '',
-    spp: row.spp ? String(row.spp) : '',
-    uangPangkal: row.uang_pangkal || null,
+    spp: row.spp == null ? '' : String(row.spp),
+    uangPangkal: row.uang_pangkal ?? null,
     uangBuku: row.uang_buku || '',
     kesehatanAnak: row.kesehatan_anak || '',
     alergiAnak: row.alergi_anak || '',
@@ -2093,11 +2090,23 @@ async function muatUangBuku() {
 const teksUangBuku = () => uangBuku ? formatRupiah(uangBuku) : 'Sesuai data PAISPAY';
 const PANGKAL_LAMA = 5000000; // kesepakatan sebelum kolom uang_pangkal ada
 
-function pangkalOrtu(o) { return Number(o.uangPangkal) || PANGKAL_LAMA; }
+function pangkalOrtu(o) { return o.uangPangkal == null ? PANGKAL_LAMA : Number(o.uangPangkal); }
+
+// Nominal beasiswa selalu di bawah pilihan SPP terendah, jadi tidak perlu kolom penanda sendiri.
+// shortcut: bila SPP terendah di BIAYA diturunkan, tambahkan kolom penanda beasiswa.
+const BEASISWA = 'Beasiswa Rekomendasi';
+const sppBeasiswa = o => !!o.spp && Number(o.spp) < BIAYA.spp[0];
+const teksSpp = o => !o.spp ? '—' : formatRupiah(o.spp) + (sppBeasiswa(o) ? ` (${BEASISWA})` : '');
 
 // Termasuk nominal lama yang masih dipakai data tersimpan
 function daftarSpp(ortu) {
-  return [...new Set([...BIAYA.spp, ...ortu.map(o => Number(o.spp)).filter(Boolean)])].sort((a, b) => a - b);
+  return [...new Set([...BIAYA.spp, ...ortu.filter(o => o.spp && !sppBeasiswa(o)).map(o => Number(o.spp))])].sort((a, b) => a - b);
+}
+
+// [label, jumlah] untuk rekap layar dan Excel
+function hitungSpp(ortu) {
+  return [...daftarSpp(ortu).map(n => [`${formatRupiah(n)}/bulan`, ortu.filter(o => Number(o.spp) === n).length]),
+    [BEASISWA, ortu.filter(sppBeasiswa).length]];
 }
 
 // Tanggal menurut jam perangkat, bukan UTC (UTC masih kemarin sebelum pukul 08.00 WITA)
@@ -2138,8 +2147,23 @@ function pilihanAda(label, name, contoh, nilai) {
 
 document.addEventListener('change', e => {
   const rincian = e.target.type === 'radio' && e.target.closest('.form-group')?.querySelector('.rincian');
-  if (rincian) rincian.hidden = e.target.value !== 'Ada';
+  if (rincian) rincian.hidden = !['Ada', 'Beasiswa'].includes(e.target.value);
 });
+
+// Pilihan nominal dengan tambahan beasiswa yang nominalnya diisi sendiri (boleh 0)
+function pilihanBiaya(label, name, opsi, nilai, beasiswa) {
+  const pakai = beasiswa !== null;
+  return pilihan(label, name, [...opsi, ['Beasiswa', BEASISWA]], pakai ? 'Beasiswa' : nilai).replace(/<\/div>\s*$/, () => `
+      <div class="rincian" ${pakai ? '' : 'hidden'}>
+        <label for="${name}Rincian">Nominal yang dibayar (Rp) <span class="req">*</span></label>
+        <input type="text" id="${name}Rincian" inputmode="numeric" autocomplete="off" value="${pakai ? Number(beasiswa).toLocaleString('id-ID') : ''}"
+          oninput="const n = this.value.replace(/\\D/g, ''); this.value = n && Number(n).toLocaleString('id-ID')">
+        <p class="text-small text-muted mt-2">Jumlah setelah beasiswa. Isi 0 bila dibebaskan penuh.</p>
+      </div>
+    </div>`);
+}
+
+const nominalBeasiswa = name => document.getElementById(name + 'Rincian').value.replace(/\D/g, '');
 
 function nilaiAda(name) {
   return getRadioVal(name) === 'Ada' ? document.getElementById(name + 'Rincian').value.trim() : getRadioVal(name);
@@ -2396,7 +2420,7 @@ function renderDaftarOrtu() {
       <span class="nama">${esc(x.nama)}<small>${x.o ? `${esc(x.o.namaOrtu)} (${esc(x.o.hubunganOrtu || '—')})` : 'Wali belum diwawancarai'}</small></span>
       <span class="rincian">${x.o ? `
         <span class="${x.o.kerjasamaSanksi === 'Ya, Sangat Siap' ? 'linked-badge' : 'unlinked-badge'}">${esc(x.o.kerjasamaSanksi || 'Komitmen belum diisi')}</span>
-        <small>Pangkal ${x.o.pembayaranPangkal === 'Lunas' ? 'lunas' : 'diangsur'}</small><small>SPP ${x.o.spp ? formatRupiah(x.o.spp) : '—'}</small>` : ''}</span>
+        <small>Pangkal ${x.o.pembayaranPangkal === 'Lunas' ? 'lunas' : x.o.pembayaranPangkal === 'Beasiswa' ? `beasiswa ${formatRupiah(pangkalOrtu(x.o))}` : 'diangsur'}</small><small>SPP ${sppBeasiswa(x.o) ? 'beasiswa ' : ''}${x.o.spp ? formatRupiah(x.o.spp) : '—'}</small>` : ''}</span>
       <span class="tombol">${x.o ? `
         ${bisaTandaTerima(x.id) ? `<button class="btn btn-outline btn-sm" onclick="bukaTandaTerima('${x.id}')">Pembayaran</button>` : ''}
         ${ikon('editOrtu', x.o.id, 'Edit', 'edit')}${ikon('printOrtu', x.o.id, 'Cetak', 'print')}${ikon('deleteOrtu', x.o.id, 'Hapus', 'delete', 'danger')}`
@@ -2447,8 +2471,8 @@ function editOrtu(id) {
 function renderOrtuForm() {
   const isEdit = !!_editOrtuId;
   const data = isEdit ? DB.ortu.find(o => o.id === _editOrtuId) || {} : {};
-  const pangkal = isEdit ? pangkalOrtu(data) : BIAYA.pangkal;
-  const sisaPangkal = pangkal - BIAYA.uangMuka;
+  const beasiswaPangkal = data.pembayaranPangkal === 'Beasiswa';
+  const pangkal = isEdit && !beasiswaPangkal ? pangkalOrtu(data) : BIAYA.pangkal;
 
   document.getElementById('main-content').innerHTML = `
     <div class="page-header">
@@ -2522,14 +2546,14 @@ function renderOrtuForm() {
       <dl class="biaya">
         <div><dt>Pendaftaran</dt><dd>${formatRupiah(BIAYA.pendaftaran)}</dd></div>
         <div><dt>Uang pangkal</dt><dd>${formatRupiah(pangkal)}</dd>
-          <small>Bisa diangsur selama satu semester awal, dengan uang muka ${formatRupiah(BIAYA.uangMuka)} sebelum ${formatTanggal(BIAYA.batasUangMuka)}.</small></div>
+          <small>Bisa diangsur selama 1 semester kelas 7, dengan uang muka ${formatRupiah(BIAYA.uangMuka)} sebelum ${formatTanggal(BIAYA.batasUangMuka)}.</small></div>
         <div><dt>Buku &amp; perlengkapan semester 1 kelas 7</dt><dd id="biaya-buku">${teksUangBuku()}</dd></div>
       </dl>
-      ${pilihan('Pembayaran Uang Pangkal', 'pembayaranPangkal', [
+      ${pilihanBiaya('Pembayaran Uang Pangkal', 'pembayaranPangkal', [
         ['Lunas', `Lunas ${formatRupiah(pangkal)}`],
-        ['Angsur', `Uang muka ${formatRupiah(BIAYA.uangMuka)}, sisa ${formatRupiah(sisaPangkal)} diangsur`],
-      ], data.pembayaranPangkal)}
-      ${pilihan('SPP per Bulan', 'spp', daftarSpp(data.spp ? [data] : []).map(n => [String(n), formatRupiah(n)]), data.spp)}
+        'Angsur',
+      ], data.pembayaranPangkal, beasiswaPangkal ? pangkalOrtu(data) : null)}
+      ${pilihanBiaya('SPP per Bulan', 'spp', daftarSpp([data]).map(n => [String(n), formatRupiah(n)]), data.spp, sppBeasiswa(data) ? data.spp : null)}
       <p class="text-small text-muted" style="margin:-8px 0 18px">Semua pilihan SPP mendapat pelayanan yang sama.</p>
     </div>
 
@@ -2560,7 +2584,8 @@ async function saveOrtu() {
   const hubunganOrtu = document.getElementById('hubunganOrtu').value;
   const kerjasamaSanksi = getRadioVal('kerjasamaSanksi');
   const pembayaranPangkal = getRadioVal('pembayaranPangkal');
-  const spp = getRadioVal('spp');
+  const pangkalBeasiswa = pembayaranPangkal === 'Beasiswa' ? nominalBeasiswa('pembayaranPangkal') : null;
+  const spp = getRadioVal('spp') === 'Beasiswa' ? nominalBeasiswa('spp') : getRadioVal('spp');
 
   if (adaYangKosong([
     [siswaSelect, 'Pilih nama siswa terlebih dahulu'],
@@ -2568,7 +2593,11 @@ async function saveOrtu() {
     [hubunganOrtu, 'Hubungan wajib dipilih'],
     [kerjasamaSanksi, 'Komitmen dengan aturan wajib dipilih'],
     [pembayaranPangkal, 'Pembayaran uang pangkal wajib dipilih'],
-    [spp, 'Pilihan SPP wajib dipilih'],
+    [pangkalBeasiswa !== '', 'Nominal beasiswa uang pangkal wajib diisi'],
+    [pangkalBeasiswa === null || Number(pangkalBeasiswa) < BIAYA.pangkal, `Beasiswa uang pangkal harus di bawah ${formatRupiah(BIAYA.pangkal)}`],
+    [getRadioVal('spp'), 'Pilihan SPP wajib dipilih'],
+    [spp, 'Nominal beasiswa SPP wajib diisi'],
+    [getRadioVal('spp') !== 'Beasiswa' || Number(spp) < BIAYA.spp[0], `Beasiswa SPP harus di bawah ${formatRupiah(BIAYA.spp[0])}`],
   ])) return;
 
   let linkedSiswaId = null;
@@ -2597,7 +2626,7 @@ async function saveOrtu() {
     hubunganOrtu,
     catatanPembiayaan: document.getElementById('catatanOrtu').value.trim(),
     kerjasamaSanksi,
-    uangPangkal: _editOrtuId ? pangkalOrtu(lama) : BIAYA.pangkal,
+    uangPangkal: pangkalBeasiswa !== null ? Number(pangkalBeasiswa) : _editOrtuId && lama.pembayaranPangkal !== 'Beasiswa' ? pangkalOrtu(lama) : BIAYA.pangkal,
     pembayaranPangkal,
     spp,
     namaPetugas: lama.namaPetugas || currentUser?.email || '',
@@ -2649,9 +2678,9 @@ const lewatPaispay = s => /^MTs/.test(s.tingkatan);
 function pilihanPembayaran(o) {
   const pangkal = pangkalOrtu(o);
   return {
-    pangkal: o.pembayaranPangkal === 'Lunas' ? 'Lunas'
-      : `Uang muka ${formatRupiah(BIAYA.uangMuka)}, sisa ${formatRupiah(pangkal - BIAYA.uangMuka)} diangsur`,
-    spp: o.spp ? formatRupiah(o.spp) + '/bulan' : '—',
+    pangkal: o.pembayaranPangkal === 'Lunas' ? 'Lunas' : o.pembayaranPangkal === 'Beasiswa' ? BEASISWA
+      : `Angsur, batas angsuran selama 1 semester kelas 7, uang muka ${formatRupiah(BIAYA.uangMuka)}`,
+    spp: !o.spp ? '—' : `${formatRupiah(o.spp)}/bulan${sppBeasiswa(o) ? ` (${BEASISWA})` : ''}`,
   };
 }
 
@@ -2660,7 +2689,7 @@ function bukaPembayaran() {
   const p = pilihanPembayaran(o);
   window.open(PAISPAY_URL + '#bayar?' + new URLSearchParams({
     nama: s.namaLengkap, kelas: 7, pendaftaran: BIAYA.pendaftaran, pangkal: pangkalOrtu(o), penyetor: o.namaOrtu,
-    pilihan: `Pilihan orang tua: uang pangkal ${p.pangkal}; SPP ${p.spp}.`,
+    pilihan: `Pilihan orang tua: uang pangkal ${formatRupiah(pangkalOrtu(o))} (${p.pangkal}); SPP ${p.spp}.`,
   }), 'paispay');
 }
 
@@ -2707,14 +2736,14 @@ async function bacaPaispay(nama) {
   return { status: 'ok', calon: santri[0].status_kelulusan === 'calon', ...hitungDibayar(kuitansi) };
 }
 
-// [nama, keterangan pilihan, dibayar]
+// [nama, keterangan pilihan, dibayar, dibebaskan penuh]
 function barisPembayaran(o, bayar) {
   const p = pilihanPembayaran(o), item = { ...bayar?.perItem };
   const ambil = id => { const n = item[id]?.jumlah || 0; delete item[id]; return n; };
   return [
     ['Pendaftaran', formatRupiah(BIAYA.pendaftaran), ambil('pendaftaran')],
-    ['Uang pangkal', `${formatRupiah(pangkalOrtu(o))} (${p.pangkal})`, ambil('pangkal')],
-    ['SPP', p.spp, ambil('spp')],
+    ['Uang pangkal', `${formatRupiah(pangkalOrtu(o))} (${p.pangkal})`, ambil('pangkal'), pangkalOrtu(o) === 0],
+    ['SPP', p.spp, ambil('spp'), o.spp === '0'],
     ['Buku & perlengkapan semester 1 kelas 7', teksUangBuku(), ambil('buku')],
     ...Object.values(item).filter(i => i.jumlah > 0).map(i => [i.nama, '—', i.jumlah]),
   ];
@@ -2734,8 +2763,8 @@ async function renderTandaTerima() {
         <div class="card-title">Status Pembayaran</div>
         <p role="status" style="margin-bottom:16px"><span class="badge ${warna}">${esc(judul)}</span><br><span class="text-small text-muted">${esc(ket)}</span></p>
         <dl class="biaya">
-          ${barisPembayaran(o, _terimaBayar).map(([nama, pilih, bayar]) => `
-            <div><dt>${esc(nama)}</dt><dd>${_terimaBayar ? (bayar ? formatRupiah(bayar) : 'Belum dibayar') : '—'}</dd><small>${esc(pilih)}</small></div>`).join('')}
+          ${barisPembayaran(o, _terimaBayar).map(([nama, pilih, bayar, bebas]) => `
+            <div><dt>${esc(nama)}</dt><dd>${_terimaBayar ? (bayar ? formatRupiah(bayar) : bebas ? 'Dibebaskan' : 'Belum dibayar') : '—'}</dd><small>${esc(pilih)}</small></div>`).join('')}
           ${_terimaBayar ? `<div><dt><strong>Total dibayar</strong></dt><dd>${formatRupiah(_terimaBayar.total)}</dd></div>` : ''}
         </dl>
         <div class="grid-2">
@@ -2800,7 +2829,7 @@ function cetakTandaTerima() {
           <header><h3>Pembayaran</h3>${b ? `<span class="slip-status ${b.total ? 'sudah' : ''}">${b.total ? 'Sudah membayar' : 'Belum membayar'}</span>` : ''}</header>
           <table>
             <thead><tr><th>Item</th><th>Yang dipilih</th><th>Sudah dibayar</th></tr></thead>
-            <tbody>${barisPembayaran(o, b).map(([n, p, j]) => `<tr><td>${esc(n)}</td><td>${esc(p)}</td><td>${!b ? 'Dicatat terpisah' : j ? formatRupiah(j) : 'Belum'}</td></tr>`).join('')}</tbody>
+            <tbody>${barisPembayaran(o, b).map(([n, p, j, bebas]) => `<tr><td>${esc(n)}</td><td>${esc(p)}</td><td>${!b ? 'Dicatat terpisah' : j ? formatRupiah(j) : bebas ? 'Dibebaskan' : 'Belum'}</td></tr>`).join('')}</tbody>
             ${b ? `<tfoot><tr><td colspan="2">Total sudah dibayar</td><td>${formatRupiah(b.total)}</td></tr></tfoot>` : ''}
           </table>
           ${b?.kuitansi.length ? `<p class="kuitansi">Kuitansi: ${b.kuitansi.map(k => esc(`${k.no} (${k.tanggal}, ${formatRupiah(k.total)})`)).join('; ')}</p>` : ''}
@@ -2853,9 +2882,6 @@ function renderRekap() {
   };
 
 
-
-  const sppCount = {};
-  ortu.forEach(o => { if(o.spp) sppCount[o.spp] = (sppCount[o.spp]||0)+1; });
 
   // Daftar Seluruh Peserta (hasil wawancara) — filter & pencarian
   const rekapQ = normalizeText(rekapSearch);
@@ -2952,9 +2978,7 @@ function renderRekap() {
         <table class="rekap-table">
           <thead><tr><th>Nominal SPP</th><th>Jumlah</th></tr></thead>
           <tbody>
-            ${daftarSpp(ortu).map(s => `
-              <tr><td>${formatRupiah(s)}/bulan</td><td><strong>${sppCount[String(s)]||0}</strong></td></tr>
-            `).join('')}
+            ${hitungSpp(ortu).map(([label, n]) => `<tr><td>${label}</td><td><strong>${n}</strong></td></tr>`).join('')}
           </tbody>
         </table>
       </div>
@@ -3155,8 +3179,8 @@ function printOrtu(id) {
       <div style="margin-bottom:16px;padding:12px;background:#fffbeb;border:1px solid #fde68a;border-radius:6px">
         <h3 style="font-size:12px;font-weight:700;text-transform:uppercase;color:#d97706;margin-bottom:8px">D. Kesepakatan Pembiayaan</h3>
         <div style="display:flex;margin-bottom:4px"><div style="width:180px;color:#555">Uang Pendaftaran</div><div style="font-weight:600">${formatRupiah(BIAYA.pendaftaran)}</div></div>
-        <div style="display:flex;margin-bottom:4px"><div style="width:180px;color:#555">Uang Pangkal</div><div style="font-weight:600">${formatRupiah(pangkalOrtu(o))} (${o.pembayaranPangkal==='Lunas' ? 'Dibayar Lunas' : `Uang muka ${formatRupiah(BIAYA.uangMuka)}${o.uangPangkal === BIAYA.pangkal ? ` sebelum ${formatTanggal(BIAYA.batasUangMuka)}` : ''}, sisa ${formatRupiah(pangkalOrtu(o) - BIAYA.uangMuka)} diangsur`})</div></div>
-        <div style="display:flex;margin-bottom:4px"><div style="width:180px;color:#555">SPP per Bulan</div><div style="font-weight:600">${o.spp ? formatRupiah(o.spp) : '—'}</div></div>
+        <div style="display:flex;margin-bottom:4px"><div style="width:180px;color:#555">Uang Pangkal</div><div style="font-weight:600">${formatRupiah(pangkalOrtu(o))} (${o.pembayaranPangkal==='Lunas' ? 'Dibayar Lunas' : o.pembayaranPangkal==='Beasiswa' ? BEASISWA : `Angsur, batas angsuran selama 1 semester kelas 7, uang muka ${formatRupiah(BIAYA.uangMuka)}${o.uangPangkal === BIAYA.pangkal ? ` sebelum ${formatTanggal(BIAYA.batasUangMuka)}` : ''}`})</div></div>
+        <div style="display:flex;margin-bottom:4px"><div style="width:180px;color:#555">SPP per Bulan</div><div style="font-weight:600">${teksSpp(o)}</div></div>
         ${o.uangBuku ? `<div style="display:flex;margin-bottom:4px"><div style="width:180px;color:#555">Buku & Perlengkapan</div><div>${esc(o.uangBuku)}</div></div>` : ''}
         ${o.catatanPembiayaan ? `<div style="margin-top:6px;font-size:11px"><strong>Catatan:</strong> ${esc(o.catatanPembiayaan)}</div>` : ''}
       </div>
@@ -3214,7 +3238,7 @@ function printRekap() {
               <td style="padding:5px 8px">${s.tingkatan}</td>
               <td style="padding:5px 8px">${esc(s.bacaQuran||'—')}</td>
               <td style="padding:5px 8px;text-align:center">${esc(s.halaqah||'—')}</td>
-              <td style="padding:5px 8px;text-align:center">${ortuData&&ortuData.spp?formatRupiah(ortuData.spp):'—'}</td>
+              <td style="padding:5px 8px;text-align:center">${ortuData ? teksSpp(ortuData) : '—'}</td>
             </tr>`;
           }).join('')}
         </tbody>
@@ -3391,7 +3415,7 @@ async function exportExcel() {
     ['Belum Ditentukan', siswa.filter(s=>!s.halaqah).length],
     [],
     ['PILIHAN SPP', ''],
-    ...daftarSpp(ortu).map(n => [`${formatRupiah(n)}/bulan`, ortu.filter(o => Number(o.spp) === n).length]),
+    ...hitungSpp(ortu),
   ];
 
   // ── Build Workbook ──
@@ -3515,7 +3539,7 @@ async function importExcel(e) {
           statusPersetujuan: r[18]||'',
           namaPetugas: r[19]||'',
           tanggalWawancara: r[20]||'',
-          uangPangkal: Number(r[23]) || null,
+          uangPangkal: maybeNumber(r[23]),
           uangBuku: r[24]||'',
           kesehatanAnak: r[25]||'',
           alergiAnak: r[26]||'',
