@@ -238,7 +238,6 @@
   /* ── PESERTA ITEM ── (baris daftar, bukan kartu di dalam kartu) */
   .peserta-item { display: flex; align-items: center; gap: 12px; padding: 14px 0; border-top: 1px solid var(--line); }
   .peserta-item:first-child { border-top: 0; }
-  #ortu-list { background: #fff; border-radius: var(--radius); box-shadow: var(--shadow); padding: 4px 18px; }
   .peserta-avatar {
     width: 44px; height: 44px; border-radius: 50%; background: var(--primary-light); color: var(--primary);
     flex-shrink: 0; display: flex; align-items: center; justify-content: center; overflow: hidden;
@@ -270,6 +269,16 @@
   .nama-row .aksi { grid-area: 2 / 3 / auto / 5; }
   .nama-row .aksi .btn { padding-inline: 10px; }
   .nama-row .hapus { grid-area: 1 / 4; min-height: 44px; }
+  .nama-row small { display: block; font-size: 13px; font-weight: 400; color: var(--text-muted); }
+  .nama-row.ortu { grid-template-columns: 24px 1fr; gap: 8px 10px; padding: 12px 0; }
+  .nama-row.ortu .nama { grid-column: auto; }
+  .nama-row.ortu > :not(.tombol) { align-self: start; }
+  .nama-row.ortu .no { line-height: 24px; }
+  .nama-row.ortu .tombol > .btn-icon:first-child { margin-left: -12px; }
+  .nama-row.ortu .rincian, .nama-row.ortu .tombol { grid-column: 2; }
+  .nama-row.ortu .rincian:empty { display: none; }
+  .nama-row.ortu .tombol { display: flex; align-items: center; gap: 4px; }
+  .nama-row.ortu .btn-sm { white-space: nowrap; margin-right: 4px; }
   .tambah-peserta { display: grid; gap: 12px; }
   .excel { margin-top: 18px; padding-top: 6px; border-top: 1px solid var(--line); }
   .excel summary { min-height: 44px; display: flex; align-items: center; gap: 8px; cursor: pointer; font-weight: 600; font-size: 14px; color: var(--text-muted); list-style: none; }
@@ -427,6 +436,11 @@
     .nama-row .nama, .nama-row .status, .nama-row .aksi, .nama-row .hapus { grid-area: auto; }
     .tambah-peserta { grid-template-columns: 1fr 180px auto; align-items: end; }
     .nama-row .aksi .btn { width: 100%; }
+    .nama-row.ortu { grid-template-columns: 24px 1fr 176px 246px; }
+    .nama-row.ortu .rincian, .nama-row.ortu .tombol { grid-column: auto; }
+    .nama-row.ortu .rincian:empty { display: block; }
+    .nama-row.ortu .tombol { justify-content: flex-end; }
+    .nama-row.ortu .btn-sm { margin-right: 6px; }
     input[type="text"], input[type="number"], input[type="date"], input[type="password"], select, textarea { font-size: 15px; }
   }
   @media (min-width: 1000px) {
@@ -1339,6 +1353,7 @@ async function loadSupabaseData({ rerender = true, force = false } = {}) {
 
     if (rerender && currentUser && !['siswa-form', 'ortu-form'].includes(currentPage)) {
       if (currentPage === 'siswa') renderDaftarPeserta();
+      else if (currentPage === 'ortu') renderDaftarOrtu();
       else showPage(currentPage || 'home');
     }
   } catch (err) {
@@ -2191,6 +2206,10 @@ function renderSiswaForm() {
           ${isEdit ? '' : '<p class="text-small text-muted mt-2">Hanya menampilkan peserta yang belum diwawancarai.</p>'}
         </div>
       `}
+      <div class="form-group">
+        <label for="asalSekolah">Asal Sekolah <span class="req">*</span></label>
+        <input type="text" id="asalSekolah" value="${esc(data.asalSekolah)}">
+      </div>
       ${pilihan('Jenis Test', 'jenisTest', ['Online','Offline'], data.jenisTest || _jenisTestTerakhir)}
     </div>
 
@@ -2244,6 +2263,7 @@ async function saveSiswa() {
   const tingkatan   = opt && opt.value ? (opt.getAttribute('data-tingkatan') || '') : (DB.siswa.find(s=>s.id===_editSiswaId)||{}).tingkatan || '';
 
   const jenisTest = getRadioVal('jenisTest');
+  const asalSekolah = document.getElementById('asalSekolah').value.trim();
   const bacaQuran = getRadioVal('bacaQuran');
   const hafalan = getRadioVal('hafalan');
   const hobi = document.getElementById('hobi').value.trim();
@@ -2255,6 +2275,7 @@ async function saveSiswa() {
   if (adaYangKosong([
     [namaLengkap, 'Pilih nama peserta terlebih dahulu'],
     [tingkatan, 'Tingkatan tidak valid, pilih peserta kembali'],
+    [asalSekolah, 'Asal sekolah wajib diisi'],
     [jenisTest, 'Jenis test wajib dipilih'],
     [bacaQuran, "Kemampuan membaca Al-Qur'an wajib dipilih"],
     [hafalan, "Kemampuan menghafal Al-Qur'an wajib dipilih"],
@@ -2271,7 +2292,7 @@ async function saveSiswa() {
     if (dup) { showToast(`${namaLengkap} sudah punya data wawancara!`); return; }
   }
 
-  // Jawaban dari form versi lama (umur, asal sekolah, dll.) ikut dipertahankan
+  // Jawaban dari form versi lama (umur, tanggal lahir, dll.) ikut dipertahankan
   const lama = DB.siswa.find(s => s.id === _editSiswaId) || {};
 
   const obj = {
@@ -2280,6 +2301,7 @@ async function saveSiswa() {
     pesertaId: pesertaId || '',
     namaLengkap,
     tingkatan,
+    asalSekolah,
     jenisTest,
     bacaQuran,
     hafalan,
@@ -2320,101 +2342,86 @@ async function saveSiswa() {
 // ORTU LIST
 // ═══════════════════════════════════════════════════
 
-let ortuFilter = 'Semua';
-let ortuSearch = '';
+let ortuFilter = 'semua';
+let ortuCari = '';
 
 function renderOrtuList() {
   updateHeaderInfo();
-  const all = DB.ortu;
-  const siswa = DB.siswa;
-  const filters = ['Semua', 'MTs Putra', 'MTs Putri', 'MA'];
-  const q = normalizeText(ortuSearch);
-  const filteredByTingkatan = ortuFilter === 'Semua' ? all : all.filter(o => {
-    const s = siswa.find(s => s.id === o.siswaId);
-    return s && s.tingkatan === ortuFilter;
-  });
-  const filtered = filteredByTingkatan.filter(o => {
-    const siswaData = siswa.find(s => s.id === o.siswaId);
-    return !q || [o.namaOrtu, o.noHpOrtu, o.hubunganOrtu, o.jenisTest, siswaData?.namaLengkap, o.namaSiswaManual].some(v => normalizeText(v).includes(q));
-  });
-
   document.getElementById('main-content').innerHTML = `
     <div class="page-header">
       <div>
-        <h2><span class="material-symbols-outlined" style="font-size:20px;vertical-align:middle;line-height:1">family_restroom</span> Wawancara Ortu/Wali</h2>
-        <p>${all.length} wawancara terdaftar</p>
+        <h2>Wawancara Orang Tua</h2>
+        <p id="ringkasan-ortu"></p>
       </div>
     </div>
-
-    <div class="filter-bar">
-      ${filters.map(f => `
-        <button class="filter-chip ${ortuFilter===f?'active':''}" onclick="setOrtuFilter('${f}')">${f}</button>
-      `).join('')}
-    </div>
-
-    <div class="search-box">
-      <span class="material-symbols-outlined">search</span>
-      <input type="text" id="ortuSearchInput" placeholder="Cari nama wali, siswa, atau no HP..." value="${esc(ortuSearch)}" oninput="setOrtuSearch(this.value)">
-    </div>
-
-    <div id="ortu-list">
-      ${filtered.length === 0 ? `
-        <div class="empty-state">
-          <div class="empty-icon"><span class="material-symbols-outlined" style="font-size:48px;vertical-align:middle;line-height:1">family_restroom</span></div>
-          <p>Belum ada data wawancara ortu/wali.</p>
-          <p class="text-small text-muted mt-2">Tambah wawancara dari halaman Beranda.</p>
-        </div>
-      ` : filtered.map(o => {
-        const siswaData = siswa.find(s => s.id === o.siswaId);
-        return `
-          <div class="peserta-item">
-            <div class="peserta-avatar">
-              <span class="material-symbols-outlined" style="font-size:22px;vertical-align:middle;line-height:1">family_restroom</span>
-            </div>
-            <div class="peserta-info">
-              <div class="peserta-name">${esc(o.namaOrtu || '—')}</div>
-              <div class="peserta-meta">
-                <span style="font-size:11px">Wali dari:</span>
-                <strong style="font-size:12px">${esc(siswaData ? siswaData.namaLengkap : o.namaSiswaManual || '—')}</strong>
-                ${siswaData ? getTingkatanBadge(siswaData.tingkatan) : ''}
-              </div>
-              <div class="peserta-meta" style="margin-top:2px">
-                ${getJenisTestBadge(o.jenisTest)}
-                <span>SPP: ${o.spp ? formatRupiah(o.spp) : '—'}</span>
-              </div>
-            </div>
-            <div class="peserta-actions">
-              ${isAdmin() ? `
-                <button class="btn-icon" onclick="printOrtu('${o.id}')" title="Print/PDF" aria-label="Print/PDF"><span class="material-symbols-outlined" style="font-size:15px;vertical-align:middle;line-height:1">print</span></button>
-                <button class="btn-icon" onclick="editOrtu('${o.id}')" title="Edit" aria-label="Edit"><span class="material-symbols-outlined" style="font-size:15px;vertical-align:middle;line-height:1">edit</span></button>
-                <button class="btn-icon danger" onclick="deleteOrtu('${o.id}')" title="Hapus" aria-label="Hapus"><span class="material-symbols-outlined" style="font-size:15px;vertical-align:middle;line-height:1">delete</span></button>
-              ` : ''}
-            </div>
-          </div>
-        `;
-      }).join('')}
+    <div class="card">
+      <div class="search-box">
+        <span class="material-symbols-outlined">search</span>
+        <input type="text" id="cariOrtu" placeholder="Cari nama santri atau wali" aria-label="Cari nama santri atau wali" value="${esc(ortuCari)}" oninput="ortuCari = this.value; renderDaftarOrtu()">
+      </div>
+      <div class="filter-bar" id="filter-ortu"></div>
+      <div id="daftar-ortu"></div>
     </div>
   `;
+  renderDaftarOrtu();
 }
 
-function setOrtuFilter(f) {
-  ortuFilter = f;
-  renderOrtuList();
-}
+// Hanya daftar yang digambar ulang, supaya kursor di kolom cari tidak hilang
+function renderDaftarOrtu() {
+  if (currentPage !== 'ortu') return;
+  const peserta = DB.peserta;
+  const semua = [
+    ...peserta.map(p => ({ id: p.id, nama: p.nama, tingkatan: p.tingkatan, o: DB.ortu.find(o => o.siswaId === p.id) })),
+    // Wawancara yang tidak terhubung ke daftar peserta tetap ditampilkan
+    ...DB.ortu.filter(o => !peserta.some(p => p.id === o.siswaId)).map(o => {
+      const s = DB.siswa.find(x => x.id === o.siswaId);
+      return { id: o.siswaId, nama: s?.namaLengkap || o.namaSiswaManual || 'Santri tidak terhubung', tingkatan: s?.tingkatan || o.tingkatanManual, o };
+    }),
+  ].sort((a, b) => a.nama.localeCompare(b.nama, 'id'));
+  const selesai = semua.filter(x => x.o).length;
+  const cari = normalizeText(ortuCari);
+  const tampil = semua.filter(x => (ortuFilter === 'semua' || !!x.o === (ortuFilter === 'selesai'))
+    && [x.nama, x.o?.namaOrtu].some(v => normalizeText(v).includes(cari)));
 
-function setOrtuSearch(value) {
-  ortuSearch = value;
-  renderOrtuList();
-  const input = document.getElementById('ortuSearchInput');
-  if (input) {
-    input.focus();
-    input.setSelectionRange(input.value.length, input.value.length);
-  }
+  document.getElementById('ringkasan-ortu').textContent = `${selesai} dari ${semua.length} orang tua sudah diwawancarai`;
+  document.getElementById('filter-ortu').innerHTML =
+    [['semua', 'Semua', semua.length], ['belum', 'Belum', semua.length - selesai], ['selesai', 'Selesai', selesai]].map(([k, nama, n]) =>
+      `<button class="filter-chip ${ortuFilter === k ? 'active' : ''}" aria-pressed="${ortuFilter === k}" onclick="ortuFilter = '${k}'; renderDaftarOrtu()">${nama} (${n})</button>`).join('');
+
+  const ikon = (fn, id, nama, simbol, kelas = '') =>
+    `<button class="btn-icon ${kelas}" onclick="${fn}('${id}')" title="${nama}" aria-label="${nama}"><span class="material-symbols-outlined">${simbol}</span></button>`;
+  const baris = (x, i) => `
+    <div class="nama-row ortu">
+      <span class="no">${i + 1}</span>
+      <span class="nama">${esc(x.nama)}<small>${x.o ? `${esc(x.o.namaOrtu)} (${esc(x.o.hubunganOrtu || '—')})` : 'Wali belum diwawancarai'}</small></span>
+      <span class="rincian">${x.o ? `
+        <span class="${x.o.kerjasamaSanksi === 'Ya, Sangat Siap' ? 'linked-badge' : 'unlinked-badge'}">${esc(x.o.kerjasamaSanksi || 'Komitmen belum diisi')}</span>
+        <small>Pangkal ${x.o.pembayaranPangkal === 'Lunas' ? 'lunas' : 'diangsur'}</small><small>SPP ${x.o.spp ? formatRupiah(x.o.spp) : '—'}</small>` : ''}</span>
+      <span class="tombol">${x.o ? `
+        ${bisaTandaTerima(x.id) ? `<button class="btn btn-outline btn-sm" onclick="bukaTandaTerima('${x.id}')">Pembayaran</button>` : ''}
+        ${ikon('editOrtu', x.o.id, 'Edit', 'edit')}${ikon('printOrtu', x.o.id, 'Cetak', 'print')}${ikon('deleteOrtu', x.o.id, 'Hapus', 'delete', 'danger')}`
+        : `<button class="btn btn-outline btn-sm" onclick="wawancaraiOrtu('${x.id}')">Wawancara Ortu</button>`}</span>
+    </div>`;
+  const tingkatan = ['MTs Putra', 'MTs Putri', 'MA'];
+  document.getElementById('daftar-ortu').innerHTML = !tampil.length ? `
+    <div class="empty-state">
+      <div class="empty-icon"><span class="material-symbols-outlined" style="font-size:48px">${semua.length ? 'search_off' : 'family_restroom'}</span></div>
+      <p>${semua.length ? 'Tidak ada data yang cocok.' : 'Belum ada peserta. Tambahkan dulu di halaman Siswa.'}</p>
+    </div>` : [...tingkatan, null].map(t => {
+      const list = tampil.filter(x => t ? x.tingkatan === t : !tingkatan.includes(x.tingkatan));
+      return !list.length ? '' : `
+        <div class="nama-group">
+          <div class="nama-head">${getTingkatanBadge(t || 'Lainnya')}<span class="text-small text-muted">${list.length} peserta</span></div>
+          ${list.map(baris).join('')}
+        </div>`;
+    }).join('');
 }
 
 function deleteOrtu(id) {
   if (!requireAdmin('Hapus wawancara ortu/wali')) return;
-  showConfirm('Hapus Data Ortu/Wali', 'Data ini akan dihapus permanen. Lanjutkan?', async () => {
+  const o = DB.ortu.find(x => x.id === id);
+  if (!o) return;
+  showConfirm(`Hapus wawancara ${o.namaOrtu}?`, 'Komitmen, pilihan pembayaran, dan catatannya akan dihapus permanen. Nama santri tetap ada.', async () => {
     try {
       if (usingSupabase()) await deleteOrtuRemote(id);
     } catch (err) {
@@ -2423,7 +2430,7 @@ function deleteOrtu(id) {
     }
     DB.ortu = DB.ortu.filter(o => o.id !== id);
     showToast('Data ortu/wali dihapus');
-    renderOrtuList();
+    renderDaftarOrtu();
   });
 }
 
@@ -2453,7 +2460,7 @@ function renderOrtuForm() {
       </div>
     </div>
 
-    <p class="required-note"><span>*</span> Wajib diisi · Tanggal wawancara otomatis: <strong>${formatTanggal(data.tanggalWawancara || hariIni())}</strong></p>
+    <p class="required-note"><span>*</span> Wajib diisi</p>
 
     <div class="card">
       <div class="card-title">Siswa &amp; Wali</div>
@@ -2503,16 +2510,6 @@ function renderOrtuForm() {
           `).join('')}
         </select>
       </div>
-      <div class="form-group">
-        <label for="noHpOrtu">No. HP / WA <span class="hint">(opsional)</span></label>
-        <input type="text" id="noHpOrtu" inputmode="tel" value="${esc(data.noHpOrtu)}">
-      </div>
-      ${pilihan('Jenis Test', 'jenisTestOrtu', ['Online','Offline'], data.jenisTest || _jenisTestTerakhir)}
-    </div>
-
-    <div class="card">
-      <div class="card-title">Kesehatan Anak</div>
-      ${pertanyaanKesehatan('Anak', [data.kesehatanAnak, data.alergiAnak, data.traumaAnak])}
     </div>
 
     <div class="card">
@@ -2536,6 +2533,13 @@ function renderOrtuForm() {
       <p class="text-small text-muted" style="margin:-8px 0 18px">Semua pilihan SPP mendapat pelayanan yang sama.</p>
     </div>
 
+    <div class="card">
+      <div class="form-group">
+        <label for="catatanOrtu">Catatan <span class="hint">(opsional)</span></label>
+        <textarea id="catatanOrtu">${esc(data.catatanPembiayaan)}</textarea>
+      </div>
+    </div>
+
     ${tombolForm('saveOrtu()', "_editOrtuId=null; showPage(isAdmin() ? 'ortu' : 'home')")}
   `;
 }
@@ -2554,10 +2558,6 @@ async function saveOrtu() {
   const siswaSelect = document.getElementById('siswaSelect').value;
   const namaOrtu = document.getElementById('namaOrtu').value.trim();
   const hubunganOrtu = document.getElementById('hubunganOrtu').value;
-  const jenisTest = getRadioVal('jenisTestOrtu');
-  const kesehatanAnak = nilaiAda('kesehatanAnak');
-  const alergiAnak = nilaiAda('alergiAnak');
-  const traumaAnak = nilaiAda('traumaAnak');
   const kerjasamaSanksi = getRadioVal('kerjasamaSanksi');
   const pembayaranPangkal = getRadioVal('pembayaranPangkal');
   const spp = getRadioVal('spp');
@@ -2566,10 +2566,6 @@ async function saveOrtu() {
     [siswaSelect, 'Pilih nama siswa terlebih dahulu'],
     [namaOrtu, 'Nama ortu/wali wajib diisi'],
     [hubunganOrtu, 'Hubungan wajib dipilih'],
-    [jenisTest, 'Jenis test wajib dipilih'],
-    [kesehatanAnak, 'Riwayat penyakit wajib dipilih; bila ada, tulis keterangannya'],
-    [alergiAnak, 'Alergi wajib dipilih; bila ada, tulis keterangannya'],
-    [traumaAnak, 'Trauma wajib dipilih; bila ada, tulis keterangannya'],
     [kerjasamaSanksi, 'Komitmen dengan aturan wajib dipilih'],
     [pembayaranPangkal, 'Pembayaran uang pangkal wajib dipilih'],
     [spp, 'Pilihan SPP wajib dipilih'],
@@ -2587,22 +2583,19 @@ async function saveOrtu() {
     if (!namaSiswaManual) { showToast('Nama siswa manual wajib diisi'); return; }
   }
 
-  // Jawaban dari form versi lama (alamat, sumber info, dll.) ikut dipertahankan
+  // Jawaban dari form versi lama (alamat, kesehatan anak, dll.) ikut dipertahankan
   const lama = DB.ortu.find(o => o.id === _editOrtuId) || {};
 
   const obj = {
     ...lama,
     id: _editOrtuId || (usingSupabase() ? linkedSiswaId : genId()),
-    jenisTest,
+    jenisTest: lama.jenisTest || DB.siswa.find(x => x.id === linkedSiswaId)?.jenisTest || '',
     siswaId: linkedSiswaId,
     namaSiswaManual,
     tingkatanManual,
     namaOrtu,
     hubunganOrtu,
-    noHpOrtu: document.getElementById('noHpOrtu').value.trim(),
-    kesehatanAnak,
-    alergiAnak,
-    traumaAnak,
+    catatanPembiayaan: document.getElementById('catatanOrtu').value.trim(),
     kerjasamaSanksi,
     uangPangkal: _editOrtuId ? pangkalOrtu(lama) : BIAYA.pangkal,
     pembayaranPangkal,
@@ -2626,7 +2619,6 @@ async function saveOrtu() {
     return;
   }
   DB.ortu = list;
-  if (!_editOrtuId) _jenisTestTerakhir = jenisTest;
   const baru = !_editOrtuId;
   _editOrtuId = null;
   showToast(`Data ortu/wali disimpan!`);
@@ -2790,15 +2782,17 @@ function cetakTandaTerima() {
       <div class="slip-isi">
         <h2>Slip Tanda Diterima</h2>
         <div class="nama">${esc(s.namaLengkap)}</div>
-        <p class="identitas">${esc(s.tingkatan)} · Wali: ${esc(o.namaOrtu)} (${esc(o.hubunganOrtu || '—')}) · Wawancara ${formatTanggal(o.tanggalWawancara)}</p>
+        <p class="identitas">${esc(s.tingkatan)} · Wawancara ${formatTanggal(o.tanggalWawancara)}</p>
 
         <div class="slip-kolom">
           <section><h3>Hasil Wawancara Santri</h3>${daftar([
-            ["Membaca Al-Qur'an", s.bacaQuran], ["Menghafal Al-Qur'an", s.hafalan], ['Halaqah', s.halaqah || 'Belum Ditentukan'],
+            ['Asal sekolah', s.asalSekolah], ["Membaca Al-Qur'an", s.bacaQuran], ["Menghafal Al-Qur'an", s.hafalan], ['Halaqah', s.halaqah || 'Belum Ditentukan'],
             ['Hobi', s.hobi], ['Cita-cita', s.citaCita], ['Riwayat penyakit', s.kesehatan], ['Alergi', s.alergi], ['Trauma', s.trauma],
           ])}</section>
           <section><h3>Hasil Wawancara Orang Tua/Wali</h3>${daftar([
-            ['Riwayat penyakit anak', o.kesehatanAnak], ['Alergi anak', o.alergiAnak], ['Trauma anak', o.traumaAnak], ['Komitmen dengan aturan', o.kerjasamaSanksi],
+            ['Nama', o.namaOrtu], ['Hubungan', o.hubunganOrtu], ['Komitmen dengan aturan', o.kerjasamaSanksi],
+            // Hanya ada pada wawancara dari form lama
+            ...[['Riwayat penyakit anak', o.kesehatanAnak], ['Alergi anak', o.alergiAnak], ['Trauma anak', o.traumaAnak]].filter(x => x[1]),
           ])}</section>
         </div>
 
@@ -3132,30 +3126,30 @@ function printOrtu(id) {
 
       <div style="margin-bottom:12px">
         <h3 style="font-size:12px;font-weight:700;text-transform:uppercase;color:#1a5c3a;border-bottom:1px solid #ddd;padding-bottom:4px;margin-bottom:8px">A. Data Siswa</h3>
-        <div style="display:flex;margin-bottom:4px"><div style="width:180px;color:#555">Nama Siswa</div><div style="font-weight:600">${namaSiswa}</div></div>
-        <div style="display:flex;margin-bottom:4px"><div style="width:180px;color:#555">Tingkatan</div><div>${tingkatan}</div></div>
-        <div style="display:flex;margin-bottom:4px"><div style="width:180px;color:#555">Jenis Test</div><div>${o.jenisTest}</div></div>
+        <div style="display:flex;margin-bottom:4px"><div style="width:180px;color:#555">Nama Siswa</div><div style="font-weight:600">${esc(namaSiswa)}</div></div>
+        <div style="display:flex;margin-bottom:4px"><div style="width:180px;color:#555">Tingkatan</div><div>${esc(tingkatan)}</div></div>
+        <div style="display:flex;margin-bottom:4px"><div style="width:180px;color:#555">Jenis Test</div><div>${esc(o.jenisTest)}</div></div>
         <div style="display:flex;margin-bottom:4px"><div style="width:180px;color:#555">Tanggal Wawancara</div><div>${formatTanggal(o.tanggalWawancara)}</div></div>
       </div>
 
       <div style="clear:both;margin-bottom:12px">
         <h3 style="font-size:12px;font-weight:700;text-transform:uppercase;color:#1a5c3a;border-bottom:1px solid #ddd;padding-bottom:4px;margin-bottom:8px">B. Data Orang Tua / Wali</h3>
-        <div style="display:flex;margin-bottom:4px"><div style="width:180px;color:#555">Nama Ortu/Wali</div><div style="font-weight:600">${o.namaOrtu}</div></div>
-        <div style="display:flex;margin-bottom:4px"><div style="width:180px;color:#555">Hubungan</div><div>${o.hubunganOrtu||'—'}</div></div>
-        ${o.noHpOrtu ? `<div style="display:flex;margin-bottom:4px"><div style="width:180px;color:#555">No. HP/WA</div><div>${o.noHpOrtu}</div></div>` : ''}
-        ${o.alamatOrtu ? `<div style="display:flex;margin-bottom:4px"><div style="width:180px;color:#555">Alamat</div><div>${o.alamatOrtu}</div></div>` : ''}
+        <div style="display:flex;margin-bottom:4px"><div style="width:180px;color:#555">Nama Ortu/Wali</div><div style="font-weight:600">${esc(o.namaOrtu)}</div></div>
+        <div style="display:flex;margin-bottom:4px"><div style="width:180px;color:#555">Hubungan</div><div>${esc(o.hubunganOrtu||'—')}</div></div>
+        ${o.noHpOrtu ? `<div style="display:flex;margin-bottom:4px"><div style="width:180px;color:#555">No. HP/WA</div><div>${esc(o.noHpOrtu)}</div></div>` : ''}
+        ${o.alamatOrtu ? `<div style="display:flex;margin-bottom:4px"><div style="width:180px;color:#555">Alamat</div><div>${esc(o.alamatOrtu)}</div></div>` : ''}
       </div>
 
       <div style="margin-bottom:12px">
-        <h3 style="font-size:12px;font-weight:700;text-transform:uppercase;color:#1a5c3a;border-bottom:1px solid #ddd;padding-bottom:4px;margin-bottom:8px">C. Kesehatan Anak & Komitmen</h3>
-        <div style="display:flex;margin-bottom:4px"><div style="width:180px;color:#555">Riwayat Penyakit</div><div>${esc(o.kesehatanAnak||'—')}</div></div>
-        <div style="display:flex;margin-bottom:4px"><div style="width:180px;color:#555">Alergi</div><div>${esc(o.alergiAnak||'—')}</div></div>
-        <div style="display:flex;margin-bottom:4px"><div style="width:180px;color:#555">Trauma</div><div>${esc(o.traumaAnak||'—')}</div></div>
+        <h3 style="font-size:12px;font-weight:700;text-transform:uppercase;color:#1a5c3a;border-bottom:1px solid #ddd;padding-bottom:4px;margin-bottom:8px">C. Komitmen</h3>
+        ${o.kesehatanAnak ? `<div style="display:flex;margin-bottom:4px"><div style="width:180px;color:#555">Riwayat Penyakit</div><div>${esc(o.kesehatanAnak)}</div></div>` : ''}
+        ${o.alergiAnak ? `<div style="display:flex;margin-bottom:4px"><div style="width:180px;color:#555">Alergi</div><div>${esc(o.alergiAnak)}</div></div>` : ''}
+        ${o.traumaAnak ? `<div style="display:flex;margin-bottom:4px"><div style="width:180px;color:#555">Trauma</div><div>${esc(o.traumaAnak)}</div></div>` : ''}
         ${o.sumberInfo ? `<div style="display:flex;margin-bottom:4px"><div style="width:180px;color:#555">Mengetahui Ponpes Dari</div><div>${esc(o.sumberInfo)}${o.sumberInfoLain?` — ${esc(o.sumberInfoLain)}`:''}</div></div>` : ''}
         ${o.pengarahOrtu ? `<div style="display:flex;margin-bottom:4px"><div style="width:180px;color:#555">Diarahkan Oleh</div><div>${esc(o.pengarahOrtu)}</div></div>` : ''}
         ${o.siapKeputusan ? `<div style="display:flex;margin-bottom:4px"><div style="width:180px;color:#555">Siap Keputusan Ponpes</div><div>${esc(o.siapKeputusan)}</div></div>` : ''}
         <div style="display:flex;margin-bottom:4px"><div style="width:180px;color:#555">Komitmen dengan Aturan</div><div style="font-weight:600">${esc(o.kerjasamaSanksi||'—')}</div></div>
-        ${o.catatanPendidikan ? `<div style="margin-top:6px;padding:8px;background:#f5f5f5;border-radius:4px;font-size:11px"><strong>Catatan:</strong> ${o.catatanPendidikan}</div>` : ''}
+        ${o.catatanPendidikan ? `<div style="margin-top:6px;padding:8px;background:#f5f5f5;border-radius:4px;font-size:11px"><strong>Catatan:</strong> ${esc(o.catatanPendidikan)}</div>` : ''}
       </div>
 
       <div style="margin-bottom:16px;padding:12px;background:#fffbeb;border:1px solid #fde68a;border-radius:6px">
@@ -3164,18 +3158,18 @@ function printOrtu(id) {
         <div style="display:flex;margin-bottom:4px"><div style="width:180px;color:#555">Uang Pangkal</div><div style="font-weight:600">${formatRupiah(pangkalOrtu(o))} (${o.pembayaranPangkal==='Lunas' ? 'Dibayar Lunas' : `Uang muka ${formatRupiah(BIAYA.uangMuka)}${o.uangPangkal === BIAYA.pangkal ? ` sebelum ${formatTanggal(BIAYA.batasUangMuka)}` : ''}, sisa ${formatRupiah(pangkalOrtu(o) - BIAYA.uangMuka)} diangsur`})</div></div>
         <div style="display:flex;margin-bottom:4px"><div style="width:180px;color:#555">SPP per Bulan</div><div style="font-weight:600">${o.spp ? formatRupiah(o.spp) : '—'}</div></div>
         ${o.uangBuku ? `<div style="display:flex;margin-bottom:4px"><div style="width:180px;color:#555">Buku & Perlengkapan</div><div>${esc(o.uangBuku)}</div></div>` : ''}
-        ${o.catatanPembiayaan ? `<div style="margin-top:6px;font-size:11px"><strong>Catatan:</strong> ${o.catatanPembiayaan}</div>` : ''}
+        ${o.catatanPembiayaan ? `<div style="margin-top:6px;font-size:11px"><strong>Catatan:</strong> ${esc(o.catatanPembiayaan)}</div>` : ''}
       </div>
 
       <div style="display:flex;gap:40px;margin-top:30px">
         <div style="flex:1;text-align:center">
           <div style="border-bottom:1px solid #333;margin-top:50px;margin-bottom:4px"></div>
-          <div style="font-size:11px;font-weight:600">${o.namaPetugas||'Petugas Wawancara'}</div>
+          <div style="font-size:11px;font-weight:600">${esc(o.namaPetugas||'Petugas Wawancara')}</div>
           <div style="font-size:10px;color:#666">Petugas Wawancara</div>
         </div>
         <div style="flex:1;text-align:center">
           <div style="border-bottom:1px solid #333;margin-top:50px;margin-bottom:4px"></div>
-          <div style="font-size:11px;font-weight:600">${o.namaOrtu}</div>
+          <div style="font-size:11px;font-weight:600">${esc(o.namaOrtu)}</div>
           <div style="font-size:10px;color:#666">Orang Tua / Wali Santri</div>
         </div>
       </div>
