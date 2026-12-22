@@ -261,11 +261,25 @@
   .btn-icon.danger:hover { background: var(--danger-light); color: var(--danger); }
 
   /* ── DAFTAR NAMA PESERTA ── */
-  .nama-group { margin-top: 20px; }
+  .nama-group + .nama-group { margin-top: 24px; }
   .nama-head { display: flex; align-items: center; justify-content: space-between; padding-bottom: 8px; }
-  .nama-row { display: flex; align-items: center; gap: 10px; border-top: 1px solid var(--line); padding: 4px 0; }
-  .nama-row .no { width: 24px; text-align: right; flex-shrink: 0; font-size: 13px; color: var(--text-light); font-variant-numeric: tabular-nums; }
-  .nama-row .nama { flex: 1; min-width: 0; font-size: 14px; font-weight: 500; overflow-wrap: anywhere; }
+  .nama-row { display: grid; grid-template-columns: 24px 1fr auto 44px; align-items: center; gap: 2px 10px; border-top: 1px solid var(--line); padding: 8px 0; }
+  .nama-row .no { text-align: right; font-size: 13px; color: var(--text-light); font-variant-numeric: tabular-nums; }
+  .nama-row .nama { grid-column: 2 / 4; min-width: 0; font-size: 15px; font-weight: 600; overflow-wrap: anywhere; }
+  .nama-row .status { grid-area: 2 / 2; }
+  .nama-row .aksi { grid-area: 2 / 3 / auto / 5; }
+  .nama-row .aksi .btn { padding-inline: 10px; }
+  .nama-row .hapus { grid-area: 1 / 4; min-height: 44px; }
+  .tambah-peserta { display: grid; gap: 12px; }
+  .excel { margin-top: 18px; padding-top: 6px; border-top: 1px solid var(--line); }
+  .excel summary { min-height: 44px; display: flex; align-items: center; gap: 8px; cursor: pointer; font-weight: 600; font-size: 14px; color: var(--text-muted); list-style: none; }
+  .excel summary::-webkit-details-marker { display: none; }
+  .excel summary:hover { color: var(--primary); }
+  .excel summary .material-symbols-outlined { font-size: 20px; }
+  .excel summary .panah { margin-left: auto; transition: transform .18s; }
+  .excel[open] summary .panah { transform: rotate(180deg); }
+  .excel .btn { width: 100%; justify-content: flex-start; margin-top: 8px; }
+  .confirm-ketik { margin-bottom: 18px; text-align: left; }
 
   /* ── PANEL RINGKASAN ── */
   .summary {
@@ -409,8 +423,10 @@
     .page-header .flex-row { flex-direction: row; align-items: center; }
     .card { padding: 24px; }
     .summary { padding: 28px; }
-    .nama-list { columns: 2; column-gap: 32px; }
-    .nama-row { break-inside: avoid; }
+    .nama-row { grid-template-columns: 24px 1fr 110px 156px 44px; }
+    .nama-row .nama, .nama-row .status, .nama-row .aksi, .nama-row .hapus { grid-area: auto; }
+    .tambah-peserta { grid-template-columns: 1fr 180px auto; align-items: end; }
+    .nama-row .aksi .btn { width: 100%; }
     input[type="text"], input[type="number"], input[type="date"], input[type="password"], select, textarea { font-size: 15px; }
   }
   @media (min-width: 1000px) {
@@ -427,8 +443,14 @@
     .app-body:not(.auth-mode) .main-content { margin-left: 216px; max-width: 1064px; padding: 30px 36px 48px; }
     .app-body:not(.auth-mode) .main-content.is-form { max-width: 832px; }
     .toast { bottom: 28px; }
+    .app-body:not(.auth-mode) .main-content.is-peserta { max-width: 1320px; }
     .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: start; margin-bottom: 16px; }
     .two-col > .card { margin-bottom: 0; }
+  }
+  @media (min-width: 1200px) {
+    .kelola-peserta { display: grid; grid-template-columns: 1fr 320px; gap: 20px; align-items: start; }
+    .kelola-peserta > :first-child { order: 2; position: sticky; top: 100px; }
+    .tambah-peserta { grid-template-columns: 1fr; }
   }
 
   @media (max-width: 480px) {
@@ -589,6 +611,10 @@
     <div class="confirm-icon"><span class="material-symbols-outlined" id="confirmIcon">warning</span></div>
     <h2 id="confirmTitle">Konfirmasi</h2>
     <p id="confirmMsg">Apakah Anda yakin?</p>
+    <div class="confirm-ketik" id="confirmKetikBox" hidden>
+      <label for="confirmKetik">Ketik <strong>HAPUS</strong> untuk melanjutkan</label>
+      <input type="text" id="confirmKetik" autocomplete="off" autocapitalize="characters" oninput="document.getElementById('confirmOkBtn').disabled = this.value.trim().toUpperCase() !== 'HAPUS'">
+    </div>
     <div class="confirm-btns">
       <button class="btn btn-outline" onclick="closeConfirm()">Batal</button>
       <button class="btn btn-danger" id="confirmOkBtn" onclick="confirmAction()">Hapus</button>
@@ -1312,7 +1338,8 @@ async function loadSupabaseData({ rerender = true, force = false } = {}) {
     setLastSync('last_full_sync', now);
 
     if (rerender && currentUser && !['siswa-form', 'ortu-form'].includes(currentPage)) {
-      showPage(currentPage || 'home');
+      if (currentPage === 'siswa') renderDaftarPeserta();
+      else showPage(currentPage || 'home');
     }
   } catch (err) {
     const msg = err.message || '';
@@ -1403,7 +1430,7 @@ async function savePesertaRemote(pesertaList) {
 async function deletePesertaRemote(id) {
   if (!usingSupabase()) return;
   const { error } = await supabaseClient.from('peserta').delete().eq('id', id);
-  if (error) throw error;
+  if (error) throw new Error(error.code === '23503' ? 'peserta ini sudah diwawancarai' : error.message);
   await loadSupabaseData({ rerender: false });
 }
 
@@ -1488,10 +1515,12 @@ async function deleteAllRemote() {
   }
 }
 
-async function deleteAllPesertaRemote() {
+async function deletePesertaBulkRemote(ids) {
   if (!usingSupabase()) return;
-  const { error } = await supabaseClient.from('peserta').delete().gte('created_at', '1970-01-01');
-  if (error) throw error;
+  for (let i = 0; i < ids.length; i += 100) {
+    const { error } = await supabaseClient.from('peserta').delete().in('id', ids.slice(i, i + 100));
+    if (error) throw error;
+  }
 }
 
 
@@ -1501,14 +1530,19 @@ async function deleteAllPesertaRemote() {
 
 let _confirmCallback = null;
 
-function showConfirm(title, msg, cb, icon = 'delete', okLabel = 'Hapus', okClass = 'btn-danger') {
+function showConfirm(title, msg, cb, icon = 'delete', okLabel = 'Hapus', okClass = 'btn-danger', ketik = false) {
   _confirmCallback = cb;
   document.getElementById('confirmTitle').textContent = title;
   document.getElementById('confirmMsg').textContent = msg;
   document.getElementById('confirmIcon').textContent = icon;
   document.getElementById('confirmOkBtn').textContent = okLabel;
   document.getElementById('confirmOkBtn').className = `btn ${okClass}`;
+  // Penghapusan massal: tombolnya baru aktif setelah kata HAPUS diketik
+  document.getElementById('confirmKetikBox').hidden = !ketik;
+  document.getElementById('confirmKetik').value = '';
+  document.getElementById('confirmOkBtn').disabled = ketik;
   document.getElementById('confirmOverlay').classList.add('open');
+  if (ketik) document.getElementById('confirmKetik').focus();
 }
 
 function closeConfirm() {
@@ -1569,6 +1603,7 @@ function showPage(page) {
   const mc = document.getElementById('main-content');
   mc.innerHTML = '';
   mc.classList.toggle('is-form', page.endsWith('-form') || page === 'pengaturan');
+  mc.classList.toggle('is-peserta', page === 'siswa');
   window.scrollTo(0, 0);
 
   if (page === 'home') renderHome();
@@ -1669,9 +1704,11 @@ function renderHome() {
 // DATABASE PESERTA — CRUD
 // ═══════════════════════════════════════════════════
 
+let _menyimpanPeserta = false;
 async function tambahPesertaSatu() {
+  if (_menyimpanPeserta) return;
   if (!requireAdmin('Tambah data siswa baru')) return;
-  const nama = (document.getElementById('inputNamaPeserta').value || '').trim();
+  const nama = document.getElementById('inputNamaPeserta').value.trim().replace(/\s+/g, ' ');
   const tingkatan = document.getElementById('inputTingkatanPeserta').value;
   if (!nama) { showToast('Nama peserta wajib diisi'); return; }
   if (!tingkatan) { showToast('Tingkatan wajib dipilih'); return; }
@@ -1681,13 +1718,14 @@ async function tambahPesertaSatu() {
   if (existing) { showToast('Nama ini sudah ada di database!'); return; }
 
   if (usingSupabase()) {
+    _menyimpanPeserta = true;
     try {
       await savePesertaRemote([{ nama, tingkatan }]);
       showToast(`${nama} ditambahkan ke database`);
-      renderSiswaList();
+      selesaiTambahPeserta();
     } catch (err) {
       showToast('Gagal menyimpan peserta: ' + err.message, 3500);
-    }
+    } finally { _menyimpanPeserta = false; }
     return;
   }
 
@@ -1697,42 +1735,56 @@ async function tambahPesertaSatu() {
   list.sort((a, b) => a.tingkatan.localeCompare(b.tingkatan) || a.nama.localeCompare(b.nama));
   DB.peserta = list;
   showToast(`${nama} ditambahkan ke database`);
-  renderSiswaList();
+  selesaiTambahPeserta();
+}
+
+// Siap untuk nama berikutnya: tingkatan dipertahankan, kursor kembali ke kolom nama
+function selesaiTambahPeserta() {
+  if (currentPage !== 'siswa') return;
+  const nama = document.getElementById('inputNamaPeserta');
+  nama.value = '';
+  nama.focus();
+  renderDaftarPeserta();
 }
 
 function hapusPeserta(id) {
   if (!requireAdmin('Hapus peserta')) return;
-  showConfirm('Hapus Peserta', 'Hapus nama ini dari database?', async () => {
+  const p = DB.peserta.find(x => x.id === id);
+  if (!p) return;
+  if (statusPeserta(p) !== 'belum') { showToast('Sudah diwawancarai. Hapus dulu wawancaranya di Rekap.', 3500); return; }
+  showConfirm(`Hapus ${p.nama}?`, `${p.tingkatan}, belum diwawancarai. Namanya akan hilang dari daftar peserta.`, async () => {
     try {
       if (usingSupabase()) await deletePesertaRemote(id);
     } catch (err) {
       showToast('Gagal menghapus peserta: ' + err.message, 3500);
       return;
     }
-    DB.peserta = DB.peserta.filter(p => p.id !== id);
-    showToast('Peserta dihapus dari database');
-    renderSiswaList();
+    DB.peserta = DB.peserta.filter(x => x.id !== id);
+    showToast(`${p.nama} dihapus`);
+    renderDaftarPeserta();
   });
 }
 
-function hapusSemuaPeserta() {
-  if (!requireAdmin('Hapus database peserta')) return;
+function hapusPesertaBelum() {
+  if (!requireAdmin('Hapus peserta')) return;
+  const ids = DB.peserta.filter(p => statusPeserta(p) === 'belum').map(p => p.id);
+  if (!ids.length) { showToast('Tidak ada peserta yang belum diwawancarai'); return; }
   showConfirm(
-    'Hapus Semua Database',
-    `Hapus semua ${DB.peserta.length} nama dari database peserta? Data wawancara tidak ikut terhapus.`,
+    `Hapus ${ids.length} peserta?`,
+    'Semua nama yang belum diwawancarai akan dihapus. Peserta yang sudah diwawancarai tidak ikut terhapus.',
     async () => {
       try {
-        if (usingSupabase()) await deleteAllPesertaRemote();
+        await deletePesertaBulkRemote(ids);
       } catch (err) {
-        showToast('Gagal hapus peserta di Supabase: ' + err.message, 3500);
+        showToast('Gagal menghapus peserta: ' + err.message, 3500);
+        if (usingSupabase()) await loadSupabaseData();
         return;
       }
-      DB.peserta = [];
-      showToast('Database peserta dikosongkan');
+      DB.peserta = DB.peserta.filter(p => !ids.includes(p.id));
+      showToast(`${ids.length} peserta dihapus`);
       if (usingSupabase()) await loadSupabaseData();
-      else renderSiswaList();
     },
-    'delete', 'Hapus Semua', 'btn-danger'
+    'delete', 'Hapus', 'btn-danger', true
   );
 }
 
@@ -1823,7 +1875,7 @@ async function importPesertaExcel(e) {
         existing.sort((a, b) => a.tingkatan.localeCompare(b.tingkatan) || a.nama.localeCompare(b.nama));
         DB.peserta = existing;
         showToast(`${ditambah} peserta ditambahkan${baru.length-ditambah>0?' ('+( baru.length-ditambah)+' duplikat dilewati)':''}!`);
-        renderSiswaList();
+        renderDaftarPeserta();
       }, 'upload_file', 'Import', 'btn-primary');
     } catch(err) {
       showToast('Gagal membaca file: ' + err.message);
@@ -1852,96 +1904,124 @@ async function exportPesertaExcel() {
 // SISWA LIST
 // ═══════════════════════════════════════════════════
 
+let pesertaFilter = 'semua';
+let pesertaCari = '';
+
+const STATUS_PESERTA = {
+  belum:   { filter: 'Belum',       label: 'Belum', kelas: 'badge badge-offline', aksi: 'Wawancara Santri', fn: 'wawancaraiSantri' },
+  ortu:    { filter: 'Tinggal Ortu', label: 'Tinggal ortu', kelas: 'unlinked-badge',      aksi: 'Wawancara Ortu',   fn: 'wawancaraiOrtu' },
+  lengkap: { filter: 'Lengkap',     label: 'Lengkap',            kelas: 'linked-badge',        aksi: 'Pembayaran',       fn: 'bukaTandaTerima' },
+};
+
+const wawancaraPeserta = p => DB.siswa.find(s => (s.pesertaId || s.id) === p.id);
+
+function statusPeserta(p) {
+  const s = wawancaraPeserta(p);
+  return !s ? 'belum' : DB.ortu.some(o => o.siswaId === s.id) ? 'lengkap' : 'ortu';
+}
+
+function wawancaraiSantri(id) {
+  _editSiswaId = null;
+  showPage('siswa-form');
+  const sel = document.getElementById('pesertaSelect');
+  sel.value = id;
+  sel.dispatchEvent(new Event('change'));
+}
+
+function wawancaraiOrtu(id) {
+  _editOrtuId = null;
+  showPage('ortu-form');
+  document.getElementById('siswaSelect').value = id;
+  onSiswaSelectChange();
+}
+
 function renderSiswaList() {
   updateHeaderInfo();
-  const all = DB.siswa;
-  const peserta = DB.peserta;
+  const tingkatan = [...new Set(DB.peserta.map(p => p.tingkatan))];
 
   document.getElementById('main-content').innerHTML = `
     <div class="page-header">
       <div>
-        <h2><span class="material-symbols-outlined" style="font-size:20px;vertical-align:middle;line-height:1">school</span> Wawancara Siswa</h2>
-        <p>${all.length} wawancara terdaftar</p>
+        <h2>Daftar Peserta</h2>
+        <p id="ringkasan-peserta"></p>
       </div>
     </div>
 
-    <div class="alert alert-info">
-      <span class="material-symbols-outlined">info</span>
-      <span>Daftar hasil wawancara seluruh peserta kini ada di halaman <button class="link-btn" onclick="showPage('rekap')">Rekap → Daftar Seluruh Peserta</button>.</span>
-    </div>
-
-    ${isAdmin() ? `
-
-<!-- DATABASE NAMA PESERTA -->
-    <div class="card">
-      <div class="card-title"><span class="material-symbols-outlined" style="font-size:15px;vertical-align:middle;line-height:1">group</span> Database Nama Peserta</div>
-      <p class="text-small text-muted" style="margin-bottom:12px">
-        Daftar nama ini menjadi sumber dropdown di form wawancara. Tambah satu-satu atau import massal via Excel.
-      </p>
-
-      <!-- Form tambah satu-satu -->
-      <div style="display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap">
-        <input type="text" id="inputNamaPeserta" placeholder="Nama lengkap peserta..." style="flex:1;min-width:220px">
-        <select id="inputTingkatanPeserta" style="width:auto;flex-shrink:0">
-          <option value="">Tingkatan</option>
-          <option value="MTs Putra">MTs Putra</option>
-          <option value="MTs Putri">MTs Putri</option>
-          <option value="MA">MA</option>
-        </select>
-        <button class="btn btn-primary btn-sm" onclick="tambahPesertaSatu()" style="flex-shrink:0"><span class="material-symbols-outlined" style="font-size:14px;vertical-align:middle;line-height:1">add</span> Tambah</button>
+    <div class="kelola-peserta">
+      <div class="card">
+        <div class="card-title">Tambah Peserta</div>
+        <form class="tambah-peserta" onsubmit="event.preventDefault(); tambahPesertaSatu()">
+          <div>
+            <label for="inputNamaPeserta">Nama lengkap</label>
+            <input type="text" id="inputNamaPeserta" autocomplete="off">
+          </div>
+          <div>
+            <label for="inputTingkatanPeserta">Tingkatan</label>
+            <select id="inputTingkatanPeserta">
+              <option value="">Pilih tingkatan</option>
+              ${['MTs Putra', 'MTs Putri', 'MA'].map(t => `<option ${tingkatan.length === 1 && tingkatan[0] === t ? 'selected' : ''}>${t}</option>`).join('')}
+            </select>
+          </div>
+          <button class="btn btn-primary" type="submit"><span class="material-symbols-outlined" style="font-size:20px">add</span> Tambah</button>
+        </form>
+        <details class="excel">
+          <summary><span class="material-symbols-outlined">table_view</span> Banyak nama lewat Excel <span class="material-symbols-outlined panah">expand_more</span></summary>
+          <button class="btn btn-outline btn-sm" onclick="downloadTemplatePeserta()"><span class="material-symbols-outlined" style="font-size:18px">download</span> Unduh template</button>
+          <button class="btn btn-outline btn-sm" onclick="document.getElementById('importPesertaExcel').click()"><span class="material-symbols-outlined" style="font-size:18px">upload_file</span> Import dari Excel</button>
+          <button class="btn btn-outline btn-sm" onclick="exportPesertaExcel()"><span class="material-symbols-outlined" style="font-size:18px">ios_share</span> Export daftar peserta</button>
+          <input type="file" id="importPesertaExcel" accept=".xlsx,.xls" hidden onchange="importPesertaExcel(event)">
+        </details>
       </div>
 
-      <!-- Import / Export Excel peserta -->
-      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px">
-        <button class="btn btn-outline btn-sm" onclick="downloadTemplatePeserta()">
-          <span class="material-symbols-outlined" style="font-size:14px;vertical-align:middle;line-height:1">download</span> Template Excel
-        </button>
-        <button class="btn btn-outline btn-sm" onclick="document.getElementById('importPesertaExcel').click()">
-          <span class="material-symbols-outlined" style="font-size:14px;vertical-align:middle;line-height:1">upload_file</span> Import Excel Massal
-        </button>
-        <input type="file" id="importPesertaExcel" accept=".xlsx,.xls" style="display:none" onchange="importPesertaExcel(event)">
-        ${peserta.length > 0 ? `
-          <button class="btn btn-outline btn-sm" onclick="exportPesertaExcel()">
-            <span class="material-symbols-outlined" style="font-size:14px;vertical-align:middle;line-height:1">table_view</span> Export Daftar
-          </button>
-          <button class="btn btn-outline btn-sm" style="color:var(--danger);border-color:var(--danger)" onclick="hapusSemuaPeserta()">
-            <span class="material-symbols-outlined" style="font-size:14px;vertical-align:middle;line-height:1">delete_sweep</span> Hapus Semua
-          </button>
-        ` : ''}
-      </div>
-
-      <!-- Daftar per tingkatan -->
-      ${peserta.length === 0 ? `
-        <div class="empty-state" style="padding:20px">
-          <div class="empty-icon"><span class="material-symbols-outlined" style="font-size:48px;vertical-align:middle;line-height:1">group_add</span></div>
-          <p>Belum ada data. Tambah satu-satu atau import Excel.</p>
+      <div class="card">
+        <div class="search-box">
+          <span class="material-symbols-outlined">search</span>
+          <input type="text" id="cariPeserta" placeholder="Cari nama peserta" aria-label="Cari nama peserta" value="${esc(pesertaCari)}" oninput="pesertaCari = this.value; renderDaftarPeserta()">
         </div>
-      ` : `
-        ${['MTs Putra','MTs Putri','MA'].map(t => {
-          const list = peserta.filter(p => p.tingkatan === t);
-          if (list.length === 0) return '';
-          return `
-            <div class="nama-group">
-              <div class="nama-head">
-                ${getTingkatanBadge(t)}
-                <span class="text-small text-muted">${list.length} peserta</span>
-              </div>
-              <div class="nama-list">
-                ${list.map((p, idx) => `
-                  <div class="nama-row">
-                    <span class="no">${idx+1}</span>
-                    <span class="nama">${esc(p.nama)}</span>
-                    <button class="btn-icon danger" onclick="hapusPeserta('${p.id}')" title="Hapus" aria-label="Hapus ${esc(p.nama)}"><span class="material-symbols-outlined">close</span></button>
-                  </div>
-                `).join('')}
-              </div>
-            </div>
-          `;
-        }).join('')}
-      `}
+        <div class="filter-bar" id="filter-peserta"></div>
+        <div id="daftar-peserta"></div>
+      </div>
     </div>
-    ` : ''}
   `;
+  renderDaftarPeserta();
+}
+
+// Hanya daftar yang digambar ulang, supaya nama yang sedang diketik tidak hilang
+function renderDaftarPeserta() {
+  if (currentPage !== 'siswa') return;
+  const semua = DB.peserta.map(p => ({ ...p, status: statusPeserta(p) })).sort((a, b) => a.nama.localeCompare(b.nama, 'id'));
+  const jumlah = k => semua.filter(p => p.status === k).length;
+  const cari = pesertaCari.trim().toLowerCase();
+  const tampil = semua.filter(p => (pesertaFilter === 'semua' || p.status === pesertaFilter) && p.nama.toLowerCase().includes(cari));
+
+  document.getElementById('ringkasan-peserta').textContent =
+    `${semua.length} peserta, ${jumlah('lengkap')} sudah lengkap wawancaranya`;
+  document.getElementById('filter-peserta').innerHTML =
+    [['semua', 'Semua', semua.length], ...Object.entries(STATUS_PESERTA).map(([k, v]) => [k, v.filter, jumlah(k)])].map(([k, nama, n]) =>
+      `<button class="filter-chip ${pesertaFilter === k ? 'active' : ''}" aria-pressed="${pesertaFilter === k}" onclick="pesertaFilter = '${k}'; renderDaftarPeserta()">${nama} (${n})</button>`).join('');
+
+  document.getElementById('daftar-peserta').innerHTML = !tampil.length ? `
+    <div class="empty-state">
+      <div class="empty-icon"><span class="material-symbols-outlined" style="font-size:48px">${semua.length ? 'search_off' : 'group_add'}</span></div>
+      <p>${semua.length ? 'Tidak ada peserta yang cocok dengan pencarian ini.' : 'Belum ada peserta. Tambahkan nama satu per satu atau import dari Excel.'}</p>
+    </div>` : ['MTs Putra', 'MTs Putri', 'MA'].map(t => {
+      const list = tampil.filter(p => p.tingkatan === t);
+      return !list.length ? '' : `
+        <div class="nama-group">
+          <div class="nama-head">${getTingkatanBadge(t)}<span class="text-small text-muted">${list.length} peserta</span></div>
+          ${list.map((p, i) => {
+            const st = STATUS_PESERTA[p.status];
+            return `
+            <div class="nama-row">
+              <span class="no">${i + 1}</span>
+              <span class="nama">${esc(p.nama)}</span>
+              <span class="status"><span class="${st.kelas}">${st.label}</span></span>
+              <span class="aksi"><button class="btn btn-outline btn-sm" onclick="${st.fn}('${wawancaraPeserta(p)?.id || p.id}')" aria-label="${st.aksi}: ${esc(p.nama)}">${st.aksi}</button></span>
+              <span class="hapus">${p.status === 'belum' ? `<button class="btn-icon danger" onclick="hapusPeserta('${p.id}')" title="Hapus" aria-label="Hapus ${esc(p.nama)}"><span class="material-symbols-outlined">delete</span></button>` : ''}</span>
+            </div>`;
+          }).join('')}
+        </div>`;
+    }).join('');
 }
 
 function deleteSiswa(id) {
@@ -1955,7 +2035,7 @@ function deleteSiswa(id) {
     }
     DB.siswa = DB.siswa.filter(s => s.id !== id);
     showToast('Data siswa dihapus');
-    renderSiswaList();
+    showPage(currentPage);
   });
 }
 
@@ -3564,6 +3644,9 @@ function renderPengaturan() {
       <div class="card-title" style="color:var(--danger)"><span class="material-symbols-outlined" style="font-size:15px;vertical-align:middle;line-height:1;color:inherit">dangerous</span> Zona Berbahaya</div>
       <p class="text-small text-muted" style="margin-bottom:12px">Tindakan di bawah ini tidak dapat dibatalkan.</p>
       <div style="display:flex;flex-direction:column;gap:8px">
+        <button class="btn btn-outline btn-sm" style="color:var(--danger);border-color:var(--danger)" onclick="hapusPesertaBelum()">
+          <span class="material-symbols-outlined" style="font-size:14px;vertical-align:middle;line-height:1">person_remove</span> Hapus Peserta yang Belum Diwawancarai
+        </button>
         <button class="btn btn-outline btn-sm" style="color:var(--danger);border-color:var(--danger)" onclick="resetSemuaData()">
           <span class="material-symbols-outlined" style="font-size:14px;vertical-align:middle;line-height:1">delete_sweep</span> Hapus Semua Data Wawancara & Peserta
         </button>
@@ -3630,7 +3713,7 @@ function resetSemuaData() {
       showToast('Semua data berhasil dihapus');
       showPage('home');
     },
-    'delete', 'Hapus Semua', 'btn-danger'
+    'delete', 'Hapus Semua', 'btn-danger', true
   );
 }
 
