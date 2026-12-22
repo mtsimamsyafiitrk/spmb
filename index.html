@@ -215,6 +215,7 @@
   .btn-primary:active { background: var(--primary-dark); }
   .btn-accent { background: #f7ebc8; color: #4d3805; }
   .btn-accent:hover { background: #f1dfab; }
+  .btn:disabled { opacity: .5; cursor: not-allowed; }
   .btn-outline { background: #fff; border-color: #a9bdb2; color: var(--text-muted); }
   .btn-outline:hover { border-color: var(--primary); color: var(--primary); background: var(--bg-input); }
   .btn-danger { background: var(--danger); color: #fff; }
@@ -1518,7 +1519,7 @@ function showPage(page) {
   }
   currentPage = page;
   document.querySelectorAll('.nav-item').forEach(el => { el.classList.remove('active'); el.removeAttribute('aria-current'); });
-  const navEl = document.getElementById('nav-' + (isAdmin() ? page.replace('-form', '') : page.endsWith('-form') ? 'home' : page));
+  const navEl = document.getElementById('nav-' + (page === 'terima' ? 'rekap' : isAdmin() ? page.replace('-form', '') : page.endsWith('-form') ? 'home' : page));
   if (navEl) { navEl.classList.add('active'); navEl.setAttribute('aria-current', 'page'); }
   updateAuthHeader();
 
@@ -1533,6 +1534,7 @@ function showPage(page) {
   else if (page === 'ortu') renderOrtuList();
   else if (page === 'ortu-form') renderOrtuForm();
   else if (page === 'rekap') renderRekap();
+  else if (page === 'terima') renderTandaTerima();
   else if (page === 'pengaturan') renderPengaturan();
 }
 
@@ -1934,6 +1936,8 @@ const BIAYA = {
 };
 const HALAQAH = ["Qur'an Lanjut", "Qur'an Dasar", "Iqra'"];
 const PAISPAY_URL = 'https://mtsimamsyafiitrk.github.io/paispay/';
+const PAISPAY_API = 'https://urlooswvcbmixzercsoc.supabase.co';
+const PAISPAY_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InVybG9vc3d2Y2JtaXh6ZXJjc29jIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzI4MzA1NjAsImV4cCI6MjA4ODQwNjU2MH0.Lpcqce_6NHZF3wJnJa-kkMvMTEzb3Mqrb0bP4HO_6DQ'; // kunci publik, sama dengan di repo paispay
 const PANGKAL_LAMA = 5000000; // kesepakatan sebelum kolom uang_pangkal ada
 
 function pangkalOrtu(o) { return Number(o.uangPangkal) || PANGKAL_LAMA; }
@@ -2488,25 +2492,185 @@ async function saveOrtu() {
   const baru = !_editOrtuId;
   _editOrtuId = null;
   showToast(`Data ortu/wali disimpan!`);
-  showPage(isAdmin() ? 'ortu' : 'home');
-  if (baru && bisaBayar(obj.siswaId)) {
-    showConfirm('Wawancara tersimpan', 'Lanjutkan ke pembayaran di PAISPAY? Kuitansi dibuat di sana.',
-      () => bukaPembayaran(obj.siswaId), 'payments', 'Lanjut ke Pembayaran', 'btn-primary');
+  if (baru && bisaTandaTerima(obj.siswaId)) bukaTandaTerima(obj.siswaId);
+  else showPage(isAdmin() ? 'ortu' : 'home');
+}
+
+// ═══════════════════════════════════════════════════
+// PEMBAYARAN (PAISPAY) & SLIP TANDA DITERIMA
+// ═══════════════════════════════════════════════════
+
+let _terimaId = null;
+let _terimaSeq = 0;
+let _terimaBayar = null;   // hasil baca PAISPAY untuk _terimaId; null = belum diketahui
+
+function bisaTandaTerima(id) {
+  return DB.siswa.some(s => s.id === id) && DB.ortu.some(o => o.siswaId === id);
+}
+
+function bukaTandaTerima(id) {
+  _terimaId = id;
+  showPage('terima');
+}
+
+// PAISPAY hanya mengenal kelas 7-9
+const lewatPaispay = s => /^MTs/.test(s.tingkatan);
+
+function pilihanPembayaran(o) {
+  const pangkal = pangkalOrtu(o);
+  return {
+    pangkal: o.pembayaranPangkal === 'Lunas' ? 'Lunas'
+      : `Uang muka ${formatRupiah(BIAYA.uangMuka)}, sisa ${formatRupiah(pangkal - BIAYA.uangMuka)} diangsur`,
+    spp: o.spp ? formatRupiah(o.spp) + '/bulan' : '—',
+  };
+}
+
+function bukaPembayaran() {
+  const s = DB.siswa.find(x => x.id === _terimaId), o = DB.ortu.find(x => x.siswaId === _terimaId);
+  const p = pilihanPembayaran(o);
+  window.open(PAISPAY_URL + '#bayar?' + new URLSearchParams({
+    nama: s.namaLengkap, kelas: 7, pendaftaran: BIAYA.pendaftaran, pangkal: pangkalOrtu(o), penyetor: o.namaOrtu,
+    pilihan: `Pilihan orang tua: uang pangkal ${p.pangkal}; SPP ${p.spp}.`,
+  }), 'paispay');
+}
+
+// Rupiah yang masih berlaku per item menurut kuitansi. Kuitansi koreksi merujuk
+// kuitansi asal: item yang dibatalkan jadi 0, yang dikoreksi memakai nilai baru.
+function hitungDibayar(kuitansi) {
+  const biasa = kuitansi.filter(k => !k.is_koreksi).map(k => ({ ...k, items: (k.items || []).map(i => ({ ...i })) }));
+  kuitansi.filter(k => k.is_koreksi).forEach(k => {
+    const asal = biasa.find(b => b.no_kuitansi === k.ref_no_kuitansi);
+    (k.items || []).forEach(i => {
+      const kena = asal?.items.find(a => (a.bulan || null) === (i.bulan || null) && i.name.startsWith(a.name));
+      if (kena) kena.amount = i._dibatalkan ? 0 : i.amount;
+    });
+  });
+  const perItem = {};
+  biasa.forEach(k => k.items.forEach(i => {
+    const x = perItem[i.item_id] ||= { nama: i.name, jumlah: 0 };
+    x.jumlah += Number(i.amount) || 0;
+  }));
+  const berlaku = biasa.map(k => ({ no: k.no_kuitansi, tanggal: k.tgl_bayar || '', total: k.items.reduce((t, i) => t + (Number(i.amount) || 0), 0) }))
+    .filter(k => k.total > 0);
+  return { perItem, kuitansi: berlaku, total: berlaku.reduce((t, k) => t + k.total, 0) };
+}
+
+// Kedua aplikasi satu alamat (github.io), jadi sesi login PAISPAY di perangkat ini
+// bisa dipakai membaca. Hak aksesnya tetap diperiksa server PAISPAY.
+async function bacaPaispay(nama) {
+  let sesi = null;
+  try { sesi = JSON.parse(localStorage.getItem('sipay_session')); } catch { /* dianggap belum login */ }
+  if (!sesi?.access_token || sesi.expires_at < Date.now()) return { status: 'login' };
+  const eq = encodeURIComponent('eq.' + nama.trim().replace(/\s+/g, ' ').toUpperCase());
+  const ambil = async q => {
+    const r = await fetch(`${PAISPAY_API}/rest/v1/${q}`, { cache: 'no-store', headers: { apikey: PAISPAY_KEY, Authorization: 'Bearer ' + sesi.access_token } });
+    if (r.status === 401) return null;
+    if (!r.ok) throw new Error('PAISPAY ' + r.status);
+    return r.json();
+  };
+  const [santri, kuitansi] = await Promise.all([
+    ambil(`students?select=status_kelulusan&nama=${eq}`),
+    ambil(`kuitansi?select=no_kuitansi,items,is_koreksi,ref_no_kuitansi,tgl_bayar&nama=${eq}&no_kuitansi=not.like.BI-*&order=created_at.asc`),
+  ]);
+  if (!santri || !kuitansi) return { status: 'login' };
+  if (!santri.length) return { status: 'belum-terdaftar', ...hitungDibayar([]) };
+  return { status: 'ok', calon: santri[0].status_kelulusan === 'calon', ...hitungDibayar(kuitansi) };
+}
+
+// [nama, keterangan pilihan, dibayar]
+function barisPembayaran(o, bayar) {
+  const p = pilihanPembayaran(o), item = { ...bayar?.perItem };
+  const ambil = id => { const n = item[id]?.jumlah || 0; delete item[id]; return n; };
+  return [
+    ['Pendaftaran', formatRupiah(BIAYA.pendaftaran), ambil('pendaftaran')],
+    ['Uang pangkal', `${formatRupiah(pangkalOrtu(o))} (${p.pangkal})`, ambil('pangkal')],
+    ['SPP', p.spp, ambil('spp')],
+    ['Buku & perlengkapan semester 1 kelas 7', 'Nominal menyusul', ambil('buku')],
+    ...Object.values(item).filter(i => i.jumlah > 0).map(i => [i.nama, '—', i.jumlah]),
+  ];
+}
+
+async function renderTandaTerima() {
+  if (!bisaTandaTerima(_terimaId)) { showPage('home'); return; }
+  const s = DB.siswa.find(x => x.id === _terimaId), o = DB.ortu.find(x => x.siswaId === _terimaId);
+  const paispay = lewatPaispay(s), seq = ++_terimaSeq;
+  _terimaBayar = null;
+
+  const gambar = (judul, ket, warna) => {
+    document.getElementById('main-content').innerHTML = `
+      <button class="btn btn-outline btn-sm" style="margin-bottom:12px" onclick="showPage('rekap')"><span class="material-symbols-outlined" style="font-size:18px">arrow_back</span> Rekap</button>
+      <div class="page-header"><div><h2>Pembayaran &amp; Tanda Diterima</h2><p>${esc(s.namaLengkap)} · ${esc(s.tingkatan)} · Wali: ${esc(o.namaOrtu)}</p></div></div>
+      <div class="card">
+        <div class="card-title">Status Pembayaran</div>
+        <p role="status" style="margin-bottom:16px"><span class="badge ${warna}">${esc(judul)}</span><br><span class="text-small text-muted">${esc(ket)}</span></p>
+        <dl class="biaya">
+          ${barisPembayaran(o, _terimaBayar).map(([nama, pilih, bayar]) => `
+            <div><dt>${esc(nama)}</dt><dd>${_terimaBayar ? (bayar ? formatRupiah(bayar) : 'Belum dibayar') : '—'}</dd><small>${esc(pilih)}</small></div>`).join('')}
+          ${_terimaBayar ? `<div><dt><strong>Total dibayar</strong></dt><dd>${formatRupiah(_terimaBayar.total)}</dd></div>` : ''}
+        </dl>
+        <div class="grid-2">
+          ${paispay ? `<button class="btn btn-primary" onclick="bukaPembayaran()"><span class="material-symbols-outlined" style="font-size:20px">payments</span> Lanjut ke Pembayaran</button>` : ''}
+          <button class="btn btn-outline" onclick="cetakTandaTerima()" ${paispay && !_terimaBayar ? 'disabled' : ''}><span class="material-symbols-outlined" style="font-size:20px">print</span> Cetak Slip Tanda Diterima</button>
+        </div>
+      </div>`;
+  };
+
+  if (!paispay) { gambar('Tidak lewat PAISPAY', 'Pembayaran MA dicatat terpisah dan tidak tampil di sini.', 'badge-offline'); return; }
+  gambar('Memeriksa…', 'Membaca pembayaran di PAISPAY.', 'badge-offline');
+  let hasil;
+  try { hasil = await bacaPaispay(s.namaLengkap); }
+  catch (e) { console.error('bacaPaispay:', e); hasil = { status: 'gagal' }; }
+  if (seq !== _terimaSeq || currentPage !== 'terima') return;
+
+  if (hasil.status === 'login') gambar('Belum bisa diperiksa', 'Masuk ke PAISPAY di perangkat ini lewat tombol Lanjut ke Pembayaran, lalu kembali ke halaman ini.', 'unlinked-badge');
+  else if (hasil.status === 'gagal') gambar('Belum bisa diperiksa', 'PAISPAY tidak dapat dihubungi. Cek koneksi, lalu buka lagi halaman ini.', 'unlinked-badge');
+  else {
+    _terimaBayar = hasil;
+    if (hasil.status === 'belum-terdaftar') gambar('Belum membayar', 'Nama ini belum terdaftar di PAISPAY.', 'unlinked-badge');
+    else if (!hasil.calon) gambar(hasil.total ? 'Sudah membayar' : 'Belum membayar', 'Di PAISPAY nama ini bukan calon santri. Pastikan orangnya sama sebelum mencetak.', 'unlinked-badge');
+    else if (hasil.total) gambar('Sudah membayar', 'Kuitansi: ' + hasil.kuitansi.map(k => k.no).join(', '), 'linked-badge');
+    else gambar('Belum membayar', 'Sudah terdaftar di PAISPAY, belum ada kuitansi.', 'unlinked-badge');
   }
 }
 
-// Pembayaran dan kuitansi dicatat di PAISPAY, yang hanya mengenal kelas 7-9
-function bisaBayar(siswaId) {
-  return /^MTs/.test(DB.siswa.find(s => s.id === siswaId)?.tingkatan || '') && DB.ortu.some(o => o.siswaId === siswaId);
-}
+// Kembali dari tab PAISPAY: periksa ulang pembayarannya
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden && currentUser && currentPage === 'terima') renderTandaTerima();
+});
 
-function bukaPembayaran(siswaId) {
-  const o = DB.ortu.find(x => x.siswaId === siswaId);
-  const data = new URLSearchParams({
-    nama: DB.siswa.find(s => s.id === siswaId).namaLengkap, kelas: 7,
-    pendaftaran: BIAYA.pendaftaran, pangkal: pangkalOrtu(o), penyetor: o.namaOrtu,
-  });
-  window.open(PAISPAY_URL + '#bayar?' + data, 'paispay');
+function cetakTandaTerima() {
+  const s = DB.siswa.find(x => x.id === _terimaId), o = DB.ortu.find(x => x.siswaId === _terimaId), b = _terimaBayar;
+  const baris = (k, v) => `<div style="display:flex;margin-bottom:3px"><div style="width:170px;flex-shrink:0;color:#555">${k}</div><div style="overflow-wrap:anywhere">${esc(v || '—')}</div></div>`;
+  const judul = t => `<h3 style="font-size:12px;font-weight:700;text-transform:uppercase;color:#1a5c3a;border-bottom:1px solid #ddd;padding-bottom:3px;margin:12px 0 6px">${t}</h3>`;
+  const sel = 'padding:5px 8px;border:1px solid #ccc;text-align:left', kanan = sel + ';text-align:right;white-space:nowrap';
+  const ttd = (nama, ket) => `<div style="flex:1;text-align:center"><div style="border-bottom:1px solid #333;margin:48px 0 4px"></div><div style="font-size:11px;font-weight:600">${esc(nama)}</div><div style="font-size:10px;color:#666">${ket}</div></div>`;
+  const printArea = document.getElementById('print-area');
+  printArea.innerHTML = `
+    <div style="max-width:700px;margin:0 auto;padding:12px 20px;font-family:'Plus Jakarta Sans',sans-serif;color:#111;font-size:12px">
+      <div style="text-align:center;border-bottom:2px solid #1a5c3a;padding-bottom:10px">
+        <h2 style="font-family:Georgia,'Times New Roman',serif;font-size:18px;color:#1a5c3a;margin:0">PONDOK PESANTREN AL IMAM ASY-SYAFI'I TARAKAN</h2>
+        <p style="font-size:13px;font-weight:700;margin:4px 0 0">SLIP TANDA DITERIMA</p>
+        <p style="font-size:11px;color:#555;margin:2px 0 0">SPMB ${esc(DB.lembaga.tahunAjaran)}</p>
+      </div>
+      ${judul('A. Santri')}
+      ${baris('Nama', s.namaLengkap)}${baris('Tingkatan', s.tingkatan)}${baris('Orang tua/wali', `${o.namaOrtu} (${o.hubunganOrtu || '—'})`)}${baris('Tanggal wawancara', formatTanggal(o.tanggalWawancara))}
+      ${judul('B. Hasil Wawancara Santri')}
+      ${baris("Membaca Al-Qur'an", s.bacaQuran)}${baris("Menghafal Al-Qur'an", s.hafalan)}${baris('Penempatan halaqah', s.halaqah || 'Belum Ditentukan')}${baris('Hobi', s.hobi)}${baris('Cita-cita', s.citaCita)}${baris('Riwayat penyakit', s.kesehatan)}${baris('Alergi', s.alergi)}${baris('Trauma', s.trauma)}
+      ${judul('C. Hasil Wawancara Orang Tua/Wali')}
+      ${baris('Riwayat penyakit anak', o.kesehatanAnak)}${baris('Alergi anak', o.alergiAnak)}${baris('Trauma anak', o.traumaAnak)}${baris('Komitmen dengan aturan', o.kerjasamaSanksi)}
+      ${judul('D. Pembayaran')}
+      <table style="width:100%;border-collapse:collapse;font-size:11px">
+        <thead><tr style="background:#f0f9f4"><th style="${sel}">Item</th><th style="${sel}">Yang dipilih</th><th style="${kanan}">Sudah dibayar</th></tr></thead>
+        <tbody>${barisPembayaran(o, b).map(([n, p, j]) => `<tr><td style="${sel}">${esc(n)}</td><td style="${sel}">${esc(p)}</td><td style="${kanan}">${!b ? 'Dicatat terpisah' : j ? formatRupiah(j) : 'Belum'}</td></tr>`).join('')}</tbody>
+        ${b ? `<tfoot><tr style="font-weight:700"><td style="${sel}" colspan="2">Total sudah dibayar</td><td style="${kanan}">${formatRupiah(b.total)}</td></tr></tfoot>` : ''}
+      </table>
+      ${b?.kuitansi.length ? `<p style="font-size:11px;margin:6px 0 0">Kuitansi: ${b.kuitansi.map(k => esc(`${k.no} (${k.tanggal}, ${formatRupiah(k.total)})`)).join('; ')}</p>` : ''}
+      <div style="display:flex;gap:40px;margin-top:10px;break-inside:avoid">${ttd(o.namaPetugas || 'Petugas Wawancara', 'Petugas')}${ttd(o.namaOrtu, 'Orang tua/wali')}</div>
+      <div style="margin-top:10px;text-align:center;font-size:10px;color:#777">Dicetak ${new Date().toLocaleString('id-ID')}. Pembayaran sesuai catatan saat slip dicetak.</div>
+    </div>`;
+  printArea.style.display = 'block';
+  window.print();
+  setTimeout(() => { printArea.style.display = 'none'; }, 1000);
 }
 
 // ═══════════════════════════════════════════════════
@@ -2694,7 +2858,7 @@ function renderRekap() {
                   </div>
                 </div>
                 <div class="peserta-actions">
-                  ${bisaBayar(s.id) ? `<button class="btn-icon" onclick="bukaPembayaran('${s.id}')" title="Pembayaran" aria-label="Pembayaran"><span class="material-symbols-outlined" style="font-size:15px;vertical-align:middle;line-height:1">payments</span></button>` : ''}
+                  ${hasOrtu ? `<button class="btn-icon" onclick="bukaTandaTerima('${s.id}')" title="Pembayaran & tanda diterima" aria-label="Pembayaran dan tanda diterima"><span class="material-symbols-outlined" style="font-size:15px;vertical-align:middle;line-height:1">payments</span></button>` : ''}
                   ${isAdmin() ? `
                     <button class="btn-icon" onclick="printSiswa('${s.id}')" title="Print/PDF" aria-label="Print/PDF"><span class="material-symbols-outlined" style="font-size:15px;vertical-align:middle;line-height:1">print</span></button>
                     <button class="btn-icon" onclick="editSiswa('${s.id}')" title="Edit" aria-label="Edit"><span class="material-symbols-outlined" style="font-size:15px;vertical-align:middle;line-height:1">edit</span></button>
