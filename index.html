@@ -3,9 +3,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>SPMB Al Imam Asy-Syafi'i 2026/2027</title>
+<title>SPMB Al Imam Asy-Syafi'i 2027/2028</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Reem+Kufi:wght@500;600;700&display=swap" rel="stylesheet"/>
 <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=swap" rel="stylesheet"/>
 <style>
   /* ── Material Symbols ── */
@@ -16,430 +16,428 @@
     vertical-align: middle;
   }
 
-  /* ── CSS Variables (dipertahankan untuk JS render functions) ── */
+  /* ── TOKEN ── (nama variabel lama dipertahankan; dipakai di template JS) */
   :root {
-    --primary:        #006d37;
-    --primary-light:  #2ecc71;
-    --primary-dark:   #004d27;
-    --accent:         #735c00;
-    --accent-light:   #d7ae00;
-    --bg:             #fcf9f0;
+    --primary:        #0a6340;
+    --primary-light:  #dcefe4;
+    --primary-dark:   #06402b;
+    --accent:         #7a5a0c;
+    --accent-light:   #e8c566;
+    --bg:             #eff4f1;
     --bg-card:        #ffffff;
-    --bg-input:       #f6f3eb;
-    --text:           #1c1c17;
-    --text-muted:     #3d4a3e;
-    --text-light:     #6c7b6d;
-    --border:         #bbcbbb;
-    --border-focus:   #006d37;
-    --shadow:         0 2px 12px rgba(0,109,55,0.08);
-    --shadow-lg:      0 8px 32px rgba(0,109,55,0.14);
-    --radius:         1rem;
-    --radius-sm:      0.75rem;
-    --danger:         #ba1a1a;
-    --danger-light:   #ffdad6;
-    --info:           #2563eb;
-    --info-light:     #eff6ff;
+    --bg-input:       #f5f9f7;
+    --text:           #13241c;
+    --text-muted:     #3f5449;
+    --text-light:     #566b60;
+    --border:         #c3d2ca;
+    --line:           #dfe8e3;
+    --border-focus:   #0a6340;
+    --shadow:         0 1px 2px rgba(6,40,27,0.06), 0 6px 18px -8px rgba(6,40,27,0.14);
+    --shadow-lg:      0 24px 60px -16px rgba(3,24,16,0.45);
+    --radius:         14px;
+    --radius-sm:      10px;
+    --danger:         #b3261e;
+    --danger-light:   #fbe4e1;
+    --info:           #1c5796;
+    --info-light:     #e6eff9;
+    --putra:          #1c5796;
+    --putri:          #a32c62;
+    --ma:             #0a6340;
+    --display:        'Reem Kufi', 'Plus Jakarta Sans', sans-serif;
+    /* Bintang delapan (khatam) sebagai pola garis emas */
+    --khatam: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72' viewBox='0 0 72 72'%3E%3Cg fill='none' stroke='%23e8c566' stroke-opacity='.2'%3E%3Cpath d='M20 20h32v32H20z'/%3E%3Cpath d='M36 13.4 58.6 36 36 58.6 13.4 36z'/%3E%3Cpath d='M36 0v13.4M36 58.6V72M0 36h13.4M58.6 36H72M0 0l20 20M52 52l20 20M72 0 52 20M20 52 0 72'/%3E%3C/g%3E%3C/svg%3E");
   }
 
   * { box-sizing: border-box; margin: 0; padding: 0; }
 
   body {
     font-family: 'Plus Jakarta Sans', sans-serif;
-    background: #fcf9f0;
-    color: #1c1c17;
+    background: var(--bg);
+    color: var(--text);
     min-height: 100dvh;
     font-size: 14px;
     line-height: 1.6;
+    accent-color: var(--primary);
+    caret-color: var(--primary);
   }
+  button { font-family: inherit; }
+  h1, h2, .card-title, .summary-lead { word-spacing: 0.12em; }
+  :focus-visible { outline: 3px solid #c2952b; outline-offset: 2px; }
 
   /* ── HEADER ── */
   .app-header {
-    background: rgba(252,249,240,0.85);
-    backdrop-filter: blur(20px);
-    -webkit-backdrop-filter: blur(20px);
-    border-bottom: 1px solid #bbcbbb40;
-    padding: 14px 20px;
-    position: sticky;
-    top: 0;
-    z-index: 100;
-    box-shadow: 0 2px 12px rgba(0,109,55,0.06);
+    background: var(--khatam) 0 -14px, var(--primary-dark);
+    color: #fff;
+    padding: 12px 16px;
+    position: sticky; top: 0; z-index: 100;
   }
-  .header-top {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    max-width: 680px;
-    margin: 0 auto;
-  }
+  .header-top { display: flex; align-items: center; gap: 12px; }
   .header-logo {
-    width: 40px; height: 40px;
-    background: linear-gradient(135deg, #006d37, #2ecc71);
-    border-radius: 999px;
+    width: 42px; height: 42px; flex-shrink: 0;
     display: flex; align-items: center; justify-content: center;
-    font-size: 18px; flex-shrink: 0;
-    box-shadow: 0 2px 8px rgba(0,109,55,0.3);
+    color: var(--accent-light);
   }
+  .header-logo > span { display: flex; width: 100%; height: 100%; }
+  .khatam-mark { width: 100%; height: 100%; display: block; }
+  .header-text { min-width: 0; flex: 1; }
   .header-text h1 {
-    font-family: Georgia, 'Times New Roman', serif;
-    font-size: 17px; font-weight: 700;
-    color: #006d37; line-height: 1.2;
-    font-style: italic;
+    font-family: var(--display);
+    font-size: 17px; font-weight: 600; line-height: 1.2; color: #fff;
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
   }
-  .header-text p { font-size: 10px; color: #6c7b6d; margin-top: 1px; }
+  .header-text p {
+    font-size: 12px; color: #c4dccf; margin-top: 2px;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
   .header-badge {
-    margin-left: auto;
-    background: #f1eee5;
-    color: #006d37;
-    font-size: 10px; font-weight: 800;
-    padding: 4px 10px; border-radius: 999px;
-    letter-spacing: 0.5px;
-    border: 1px solid #bbcbbb;
+    color: var(--accent-light); font-size: 13px; font-weight: 700;
+    white-space: nowrap; font-variant-numeric: tabular-nums;
   }
 
-  /* ── BOTTOM NAV ── */
+  /* ── NAVIGASI: tab bawah di HP, bilah samping di layar lebar ── */
   .bottom-nav {
-    position: fixed; bottom: 0; left: 0; right: 0;
-    z-index: 100;
-    padding: 0 0 calc(8px + env(safe-area-inset-bottom));
-    background: rgba(252,249,240,0.75);
-    backdrop-filter: blur(24px);
-    -webkit-backdrop-filter: blur(24px);
-    box-shadow: 0 -2px 20px rgba(0,109,55,0.08);
+    position: fixed; bottom: 0; left: 0; right: 0; z-index: 100;
+    background: #fff; border-top: 1px solid var(--line);
+    padding: 6px 6px calc(6px + env(safe-area-inset-bottom));
   }
-  .bottom-nav-inner {
-    display: flex; justify-content: space-around; align-items: center;
-    max-width: 480px; margin: 8px auto 0;
-    background: rgba(255,255,255,0.5);
-    backdrop-filter: blur(8px);
-    border-radius: 999px;
-    padding: 4px 8px;
-    box-shadow: 0 2px 12px rgba(0,109,55,0.1);
-  }
+  .bottom-nav-inner { display: flex; justify-content: space-around; max-width: 560px; margin: 0 auto; }
   .nav-item {
-    display: flex; flex-direction: column; align-items: center;
-    gap: 2px; padding: 8px 14px;
-    cursor: pointer; border: none; background: none;
-    color: #6c7b6d; font-family: inherit;
-    transition: all 0.3s; border-radius: 999px;
+    flex: 1 1 0; min-width: 0; min-height: 52px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+    cursor: pointer; border: none; background: none; border-radius: var(--radius-sm);
+    color: var(--text-light);
+    transition: background-color 0.18s, color 0.18s;
     -webkit-tap-highlight-color: transparent;
-    min-width: 64px;
   }
-  .nav-item .nav-icon {
-    font-size: 22px; line-height: 1;
-    transition: transform 0.3s;
-  }
-  .nav-item .nav-label { font-size: 9px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.8px; }
-  .nav-item.active {
-    background: linear-gradient(135deg, #006d37, #2ecc71);
-    color: white;
-    transform: translateY(-6px);
-    box-shadow: 0 4px 16px rgba(0,109,55,0.35);
-  }
-  .nav-item.active .nav-icon { transform: scale(1.1); }
+  .nav-item .nav-icon { font-size: 23px; }
+  .nav-item .nav-label { font-size: 11px; font-weight: 600; }
+  .nav-item:hover { color: var(--primary); }
+  .nav-item.active { background: var(--primary-light); color: var(--primary-dark); }
+  .nav-item.active .nav-icon { font-variation-settings: 'FILL' 1, 'wght' 500, 'GRAD' 0, 'opsz' 24; }
 
   /* ── MAIN CONTENT ── */
-  .main-content {
-    padding: 20px 16px 100px;
-    max-width: 680px;
-    margin: 0 auto;
-  }
+  .main-content { padding: 22px 16px 104px; max-width: 760px; margin: 0 auto; }
 
   /* ── PAGE HEADER ── */
-  .page-header { margin-bottom: 20px; }
+  .page-header { margin-bottom: 18px; }
   .page-header h2 {
-    font-family: Georgia, 'Times New Roman', serif;
-    font-size: 22px; font-weight: 700;
-    color: #1c1c17;
-    display: flex; align-items: center; gap: 8px;
+    font-family: var(--display);
+    font-size: 26px; font-weight: 600; line-height: 1.2; color: var(--primary-dark);
+    display: flex; align-items: center; gap: 8px; text-wrap: balance;
   }
-  .page-header p { font-size: 13px; color: #6c7b6d; margin-top: 4px; }
+  .page-header h2 .material-symbols-outlined { display: none; }
+  .page-header p { font-size: 14px; color: var(--text-muted); margin-top: 4px; }
+  .page-header .flex-row { flex-direction: column; align-items: flex-start; gap: 12px; }
 
   /* ── CARDS ── */
   .card {
-    background: #ffffff;
-    border-radius: 1.25rem;
-    padding: 18px;
-    margin-bottom: 14px;
-    box-shadow: 0 1px 4px rgba(0,109,55,0.06), 0 4px 16px rgba(0,109,55,0.05);
-    border: 1px solid #bbcbbb40;
+    background: var(--bg-card);
+    border-radius: var(--radius);
+    padding: 20px 18px;
+    margin-bottom: 16px;
+    box-shadow: var(--shadow);
   }
   .card-title {
-    font-size: 11px; font-weight: 800;
-    color: #006d37;
-    text-transform: uppercase; letter-spacing: 1px;
-    margin-bottom: 14px;
-    display: flex; align-items: center; gap: 6px;
-    padding-bottom: 10px;
-    border-bottom: 1.5px solid #f1eee5;
+    font-family: var(--display);
+    font-size: 18px; font-weight: 600; line-height: 1.3; color: var(--primary-dark);
+    margin-bottom: 16px;
+    display: flex; align-items: center; gap: 8px;
   }
+  .card-title .material-symbols-outlined { font-size: 20px !important; color: #a37b1c; }
 
   /* ── FORM ELEMENTS ── */
-  .form-group { margin-bottom: 14px; }
+  .form-group { margin-bottom: 18px; }
   .form-group:last-child { margin-bottom: 0; }
-  label {
-    display: block; font-size: 12px; font-weight: 600;
-    color: #3d4a3e; margin-bottom: 5px; letter-spacing: 0.2px;
-  }
-  label .req { color: #ba1a1a; margin-left: 2px; }
-  label .hint { font-weight: 400; color: #6c7b6d; font-size: 11px; }
+  label { display: block; font-size: 13px; font-weight: 600; color: var(--text); margin-bottom: 6px; }
+  label .req { color: var(--danger); margin-left: 2px; }
+  label .hint { font-weight: 400; color: var(--text-light); font-size: 12px; }
 
   input[type="text"], input[type="number"], input[type="date"], input[type="password"], select, textarea {
-    width: 100%;
-    background: #f6f3eb;
-    border: 1.5px solid #bbcbbb;
-    border-radius: 0.75rem;
+    width: 100%; min-height: 46px;
+    background: var(--bg-input);
+    border: 1px solid #a9bdb2;
+    border-radius: var(--radius-sm);
     padding: 10px 14px;
-    font-size: 14px; font-family: inherit;
-    color: #1c1c17;
-    transition: border-color 0.2s, box-shadow 0.2s;
+    font-size: 16px; font-family: inherit; color: var(--text);
+    transition: border-color 0.18s, box-shadow 0.18s, background-color 0.18s;
     appearance: none; -webkit-appearance: none;
   }
+  ::placeholder { color: #5f7368; opacity: 1; }
   input:focus, select:focus, textarea:focus {
-    outline: none;
-    border-color: #006d37;
-    box-shadow: 0 0 0 3px rgba(0,109,55,0.12);
-    background: #fff;
+    outline: none; border-color: var(--border-focus);
+    box-shadow: 0 0 0 3px rgba(10,99,64,0.2); background: #fff;
   }
-  textarea { resize: vertical; min-height: 80px; }
+  textarea { resize: vertical; min-height: 88px; }
   select {
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%236c7b6d' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23566b60' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
     background-repeat: no-repeat; background-position: right 14px center; padding-right: 38px;
   }
 
   /* ── RADIO / CHECK ── */
   .radio-group, .check-group { display: flex; flex-wrap: wrap; gap: 8px; }
-  .radio-btn, .check-btn { flex: 0 0 auto; }
-  .radio-btn input, .check-btn input { display: none; }
+  .radio-btn, .check-btn { flex: 0 0 auto; position: relative; max-width: 100%; }
+  /* Tetap bisa difokus keyboard, tidak display:none */
+  .radio-btn input, .check-btn input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
   .radio-btn label, .check-btn label {
     display: inline-flex; align-items: center; gap: 6px;
-    padding: 8px 16px;
-    border: 1.5px solid #bbcbbb; border-radius: 999px;
-    cursor: pointer; font-size: 13px; font-weight: 500;
-    transition: all 0.2s; background: #f6f3eb;
-    user-select: none; margin: 0; color: #3d4a3e;
+    min-height: 44px; padding: 8px 16px;
+    border: 1px solid #a9bdb2; border-radius: var(--radius-sm);
+    cursor: pointer; font-size: 14px; font-weight: 500;
+    transition: background-color 0.18s, border-color 0.18s, color 0.18s;
+    background: #fff; user-select: none; margin: 0; color: var(--text-muted);
   }
+  .radio-btn input:hover + label { border-color: var(--primary); color: var(--primary-dark); }
   .radio-btn input:checked + label, .check-btn input:checked + label {
-    background: #006d37; border-color: #006d37; color: white;
-    box-shadow: 0 2px 8px rgba(0,109,55,0.25);
+    background: var(--primary); border-color: var(--primary); color: #fff; font-weight: 600;
   }
+  .radio-btn input:focus-visible + label, .check-btn input:focus-visible + label { outline: 3px solid #c2952b; outline-offset: 2px; }
+
+  /* Isian rincian muncul hanya saat memilih "Ada" */
+  .rincian { margin-top: 8px; display: none; }
+  .form-group:has(input[value="Ada"]:checked) .rincian { display: block; }
+  .biaya { display: grid; gap: 10px; margin-bottom: 20px; }
+  .biaya div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 16px; padding-bottom: 10px; border-bottom: 1px solid var(--line); }
+  .biaya dt { color: var(--text-muted); }
+  .biaya dd { font-weight: 700; font-variant-numeric: tabular-nums; }
+  .biaya small { flex-basis: 100%; font-size: 13px; color: var(--text-light); }
+  .form-actions { display: grid; grid-template-columns: 1fr 2fr; gap: 10px; }
 
   /* ── BUTTONS ── */
   .btn {
     display: inline-flex; align-items: center; justify-content: center;
-    gap: 6px; padding: 11px 20px; border-radius: 0.875rem;
-    font-family: inherit; font-size: 14px; font-weight: 700;
-    cursor: pointer; border: none; transition: all 0.2s;
+    gap: 8px; min-height: 48px; padding: 11px 20px; border-radius: var(--radius-sm);
+    font-size: 15px; font-weight: 700; line-height: 1.3;
+    cursor: pointer; border: 1px solid transparent;
+    transition: background-color 0.18s, border-color 0.18s, color 0.18s;
     -webkit-tap-highlight-color: transparent;
   }
-  .btn-primary {
-    background: linear-gradient(135deg, #006d37, #2ecc71);
-    color: white; box-shadow: 0 3px 10px rgba(0,109,55,0.3);
-  }
-  .btn-primary:hover { box-shadow: 0 4px 16px rgba(0,109,55,0.4); transform: translateY(-1px); }
-  .btn-primary:active { transform: scale(0.97); }
-  .btn-accent { background: #f1eee5; color: #006d37; border: 1.5px solid #bbcbbb; font-weight: 700; }
-  .btn-accent:hover { background: #ebe8df; }
-  .btn-outline { background: transparent; border: 1.5px solid #bbcbbb; color: #3d4a3e; }
-  .btn-outline:hover { border-color: #006d37; color: #006d37; }
-  .btn-danger { background: #ba1a1a; color: white; box-shadow: 0 2px 8px rgba(186,26,26,0.25); }
-  .btn-sm { padding: 7px 14px; font-size: 12px; }
+  .btn-primary { background: var(--primary); color: #fff; }
+  .btn-primary:hover { background: #084f33; }
+  .btn-primary:active { background: var(--primary-dark); }
+  .btn-accent { background: #f7ebc8; color: #4d3805; }
+  .btn-accent:hover { background: #f1dfab; }
+  .btn-outline { background: #fff; border-color: #a9bdb2; color: var(--text-muted); }
+  .btn-outline:hover { border-color: var(--primary); color: var(--primary); background: var(--bg-input); }
+  .btn-danger { background: var(--danger); color: #fff; }
+  .btn-danger:hover { background: #8f1c16; }
+  .btn-sm { min-height: 42px; padding: 8px 14px; font-size: 13px; font-weight: 600; }
   .btn-full { width: 100%; }
 
   /* ── BADGES ── */
-  .badge { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 11px; font-weight: 700; }
-  .badge-mts-pa { background: #dbeafe; color: #1e40af; }
-  .badge-mts-pi { background: #fce7f3; color: #9d174d; }
-  .badge-ma { background: #dcfce7; color: #15803d; }
-  .badge-online { background: #eff6ff; color: #2563eb; }
-  .badge-offline { background: #f0fdf4; color: #15803d; }
+  .badge, .linked-badge, .unlinked-badge {
+    display: inline-flex; align-items: center; gap: 3px;
+    padding: 2px 8px; border-radius: 6px; font-size: 12px; font-weight: 600; white-space: nowrap;
+  }
+  .badge-mts-pa { background: #e2ecf8; color: #174a80; }
+  .badge-mts-pi { background: #f9e4ed; color: #8a2250; }
+  .badge-ma { background: var(--primary-light); color: #08502f; }
+  .badge-online, .badge-offline { background: #edf1ef; color: var(--text-muted); }
+  .linked-badge { background: var(--primary-light); color: #08502f; }
+  .unlinked-badge { background: #fbeecb; color: #694b04; }
 
-  /* ── PESERTA ITEM ── */
-  .peserta-item {
-    background: #fff; border-radius: 1rem; padding: 12px 14px;
-    margin-bottom: 10px; border: 1px solid #bbcbbb40;
-    display: flex; align-items: center; gap: 12px;
-    box-shadow: 0 1px 4px rgba(0,109,55,0.06);
-    transition: box-shadow 0.2s;
-  }
-  .peserta-item:hover { box-shadow: 0 4px 16px rgba(0,109,55,0.1); }
+  /* ── PESERTA ITEM ── (baris daftar, bukan kartu di dalam kartu) */
+  .peserta-item { display: flex; align-items: center; gap: 12px; padding: 14px 0; border-top: 1px solid var(--line); }
+  .peserta-item:first-child { border-top: 0; }
+  #ortu-list { background: #fff; border-radius: var(--radius); box-shadow: var(--shadow); padding: 4px 18px; }
   .peserta-avatar {
-    width: 44px; height: 44px; border-radius: 999px;
-    background: #f1eee5; border: 2px solid #bbcbbb40;
-    flex-shrink: 0; display: flex; align-items: center;
-    justify-content: center; font-size: 18px; overflow: hidden;
+    width: 44px; height: 44px; border-radius: 50%; background: var(--primary-light); color: var(--primary);
+    flex-shrink: 0; display: flex; align-items: center; justify-content: center; overflow: hidden;
   }
+  .peserta-avatar .material-symbols-outlined { color: inherit !important; }
   .peserta-avatar img { width: 100%; height: 100%; object-fit: cover; }
   .peserta-info { flex: 1; min-width: 0; }
-  .peserta-name { font-weight: 700; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .peserta-meta { font-size: 11px; color: #6c7b6d; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-top: 3px; }
+  .peserta-name { font-weight: 700; font-size: 15px; overflow-wrap: anywhere; line-height: 1.35; }
+  .peserta-meta { font-size: 13px; color: var(--text-light); display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-top: 4px; }
   .peserta-actions { display: flex; gap: 6px; flex-shrink: 0; }
   .btn-icon {
-    width: 34px; height: 34px; border-radius: 0.625rem;
-    border: 1px solid #bbcbbb; background: #f6f3eb;
-    display: flex; align-items: center; justify-content: center;
-    cursor: pointer; font-size: 15px; transition: all 0.2s;
-    -webkit-tap-highlight-color: transparent; color: #3d4a3e;
-  }
-  .btn-icon:hover { background: #006d37; border-color: #006d37; color: white; }
-  .btn-icon.danger:hover { background: #ba1a1a; border-color: #ba1a1a; color: white; }
-
-  /* ── MISC LAYOUT ── */
-  .section-divider {
-    display: flex; align-items: center; gap: 10px; margin: 20px 0 16px;
-  }
-  .section-divider span {
-    font-size: 11px; font-weight: 800; color: #006d37;
-    text-transform: uppercase; letter-spacing: 1px; white-space: nowrap;
-  }
-  .section-divider::before, .section-divider::after {
-    content: ''; flex: 1; height: 1px; background: #bbcbbb;
-  }
-
-  /* ── PHOTO AREA ── */
-  .photo-area {
-    border: 2px dashed #bbcbbb; border-radius: 1rem;
-    padding: 24px; text-align: center; cursor: pointer;
-    transition: all 0.2s; background: #f6f3eb;
-  }
-  .photo-area:hover { border-color: #006d37; background: #f0fdf4; }
-  .photo-area .photo-icon { font-size: 36px; margin-bottom: 8px; }
-  .photo-area p { font-size: 13px; color: #6c7b6d; }
-  .photo-preview {
-    width: 100%; max-height: 220px; object-fit: cover;
-    border-radius: 0.75rem; display: none; margin-bottom: 10px;
-  }
-  .photo-btns { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
-
-  /* ── STAT CARDS ── */
-  .stats-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-bottom: 14px; }
-  .stat-card {
-    background: #fff; border-radius: 1.25rem; padding: 18px;
-    border: 1px solid #bbcbbb30; text-align: center;
-    box-shadow: 0 1px 4px rgba(0,109,55,0.06);
-  }
-  .stat-number { font-size: 36px; font-weight: 800; color: #006d37; line-height: 1; font-family: Georgia, 'Times New Roman', serif; }
-  .stat-label { font-size: 11px; color: #6c7b6d; margin-top: 4px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; }
-
-  /* ── ALERTS ── */
-  .alert {
-    padding: 12px 14px; border-radius: 0.875rem; font-size: 13px;
-    margin-bottom: 14px; display: flex; align-items: flex-start; gap: 8px;
-  }
-  .alert-info    { background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; }
-  .alert-success { background: #f0fdf4; color: #15803d; border: 1px solid #bbf7d0; }
-  .alert-warning { background: #fffbeb; color: #92400e; border: 1px solid #fde68a; }
-
-  /* ── FILTER BAR ── */
-  .filter-bar { display: flex; gap: 8px; margin-bottom: 14px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none; }
-  .filter-bar::-webkit-scrollbar { display: none; }
-  .filter-chip {
-    padding: 6px 16px; border-radius: 999px;
-    border: 1.5px solid #bbcbbb; background: #fff;
-    font-size: 12px; font-weight: 600; cursor: pointer;
-    white-space: nowrap; color: #6c7b6d; transition: all 0.2s;
+    width: 40px; height: 40px; border-radius: var(--radius-sm); border: 0;
+    background: transparent; color: var(--text-muted);
+    display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    cursor: pointer; transition: background-color 0.18s, color 0.18s;
     -webkit-tap-highlight-color: transparent;
   }
-  .filter-chip.active { background: #006d37; border-color: #006d37; color: white; }
+  .btn-icon .material-symbols-outlined { font-size: 20px !important; }
+  .btn-icon:hover { background: var(--primary-light); color: var(--primary-dark); }
+  .btn-icon.danger:hover { background: var(--danger-light); color: var(--danger); }
+
+  /* ── DAFTAR NAMA PESERTA ── */
+  .nama-group { margin-top: 20px; }
+  .nama-head { display: flex; align-items: center; justify-content: space-between; padding-bottom: 8px; }
+  .nama-row { display: flex; align-items: center; gap: 10px; border-top: 1px solid var(--line); padding: 4px 0; }
+  .nama-row .no { width: 24px; text-align: right; flex-shrink: 0; font-size: 13px; color: var(--text-light); font-variant-numeric: tabular-nums; }
+  .nama-row .nama { flex: 1; min-width: 0; font-size: 14px; font-weight: 500; overflow-wrap: anywhere; }
+
+  /* ── PANEL RINGKASAN ── */
+  .summary {
+    background: var(--khatam) right -20px top -20px, var(--primary-dark);
+    color: #fff; border-radius: var(--radius); padding: 22px 20px; margin-bottom: 16px;
+  }
+  .summary-lead { font-family: var(--display); font-size: 21px; font-weight: 500; line-height: 1.35; text-wrap: balance; }
+  .summary-lead strong { color: var(--accent-light); font-weight: 700; font-size: 34px; line-height: 1; }
+  .summary .progress-bar { height: 10px; background: #0d5a3d; margin: 14px 0 20px; }
+  .summary .progress-fill { background: var(--accent-light); }
+  .figures { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+  .figures dt { font-size: 13px; color: var(--text-muted); line-height: 1.4; }
+  .figures dd { font-family: var(--display); font-size: 26px; font-weight: 600; line-height: 1.2; color: var(--primary-dark); }
+  .figures > div { display: flex; flex-direction: column-reverse; justify-content: flex-end; }
+  .summary .figures dt { color: #d3e6db; }
+  .summary .figures dd { color: #fff; }
+
+  .actions { display: grid; gap: 10px; margin-bottom: 16px; }
+  .actions .btn { min-height: 60px; }
+  .actions .btn .material-symbols-outlined { font-size: 22px !important; }
+
+  .level + .level { margin-top: 16px; }
+  .level-head { display: flex; justify-content: space-between; gap: 8px; font-size: 14px; }
+  .level-head strong { font-weight: 600; }
+  .level-head span { color: var(--text-muted); }
+
+  .sync-note { display: flex; gap: 8px; align-items: flex-start; font-size: 13px; color: var(--text-muted); padding: 0 4px; }
+  .sync-note .material-symbols-outlined { font-size: 18px; color: var(--primary); margin-top: 1px; }
+
+  /* ── ALERTS ── */
+  .alert { padding: 12px 14px; border-radius: var(--radius-sm); font-size: 14px; margin-bottom: 16px; display: flex; align-items: flex-start; gap: 8px; }
+  .alert span { font-size: inherit !important; }
+  .alert .material-symbols-outlined { font-size: 19px !important; }
+  .alert-info    { background: var(--info-light); color: #174a80; }
+  .alert-success { background: var(--primary-light); color: #08502f; }
+  .alert-warning { background: #fbeecb; color: #5f4403; }
+
+  /* ── FILTER BAR ── */
+  .filter-bar { display: flex; gap: 8px; margin: 0 -4px 12px; overflow-x: auto; padding: 4px; scrollbar-width: none; }
+  .filter-bar::-webkit-scrollbar { display: none; }
+  .filter-chip {
+    min-height: 40px; padding: 6px 14px; border-radius: var(--radius-sm);
+    border: 1px solid #a9bdb2; background: #fff;
+    font-size: 13px; font-weight: 600; cursor: pointer;
+    white-space: nowrap; color: var(--text-muted);
+    transition: background-color 0.18s, border-color 0.18s, color 0.18s;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .filter-chip:hover { border-color: var(--primary); color: var(--primary); }
+  .filter-chip.active { background: var(--primary); border-color: var(--primary); color: #fff; }
 
   .search-box {
     display: flex; align-items: center; gap: 8px;
-    background: #fff; border: 1.5px solid #bbcbbb;
-    border-radius: 0.875rem; padding: 8px 12px;
-    margin-bottom: 14px; box-shadow: 0 1px 4px rgba(0,109,55,0.04);
+    background: #fff; border: 1px solid #a9bdb2;
+    border-radius: var(--radius-sm); padding: 0 14px; margin-bottom: 14px;
   }
-  .search-box .material-symbols-outlined { color: #6c7b6d; font-size: 18px; }
-  .search-box input {
-    border: 0 !important; background: transparent !important;
-    padding: 2px 0 !important; box-shadow: none !important;
-  }
-  .audit-list { display: flex; flex-direction: column; gap: 8px; }
-  .audit-item {
-    display: flex; align-items: flex-start; gap: 10px;
-    padding: 10px 12px; border-radius: 0.75rem;
-    background: var(--bg); border: 1px solid var(--border);
-  }
-  .audit-dot {
-    width: 9px; height: 9px; border-radius: 999px;
-    background: var(--accent); margin-top: 6px; flex-shrink: 0;
-  }
-  .audit-item.ok .audit-dot { background: var(--primary); }
-  .audit-item.danger .audit-dot { background: var(--danger); }
-  .audit-item strong { display: block; font-size: 13px; color: var(--text); }
-  .audit-item span { display: block; font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+  .search-box:focus-within { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(10,99,64,0.2); }
+  .search-box .material-symbols-outlined { color: var(--text-light); font-size: 20px; }
+  .search-box input { border: 0 !important; background: transparent !important; padding: 0 !important; box-shadow: none !important; text-overflow: ellipsis; }
 
-  /* ── LINKED BADGES ── */
-  .linked-badge   { font-size: 10px; padding: 2px 8px; border-radius: 999px; background: #f0fdf4; color: #15803d; font-weight: 700; }
-  .unlinked-badge { font-size: 10px; padding: 2px 8px; border-radius: 999px; background: #fffbeb; color: #92400e; font-weight: 700; }
+  .audit-list { margin-top: 16px; }
+  .audit-item { display: flex; align-items: center; gap: 14px; padding: 12px 0; border-top: 1px solid var(--line); }
+  .audit-count {
+    min-width: 40px; padding: 4px 8px; border-radius: 8px; text-align: center; flex-shrink: 0;
+    font-weight: 700; font-size: 15px; font-variant-numeric: tabular-nums;
+    background: #fbeecb; color: #5f4403;
+  }
+  .audit-item.ok .audit-count { background: var(--primary-light); color: #08502f; }
+  .audit-item.danger .audit-count { background: var(--danger-light); color: #8f1c16; }
+  .audit-item strong { display: block; font-size: 14px; font-weight: 600; line-height: 1.4; }
+  .audit-item div span { display: block; font-size: 13px; color: var(--text-light); }
 
   /* ── REKAP TABLE ── */
-  .rekap-table { width: 100%; border-collapse: collapse; font-size: 13px; }
-  .rekap-table th {
-    background: #006d37; color: white; padding: 8px 10px;
-    text-align: left; font-size: 11px; font-weight: 700;
-    text-transform: uppercase; letter-spacing: 0.5px;
-  }
-  .rekap-table th:first-child { border-radius: 0.5rem 0 0 0; }
-  .rekap-table th:last-child  { border-radius: 0 0.5rem 0 0; }
-  .rekap-table td { padding: 9px 10px; border-bottom: 1px solid #bbcbbb30; vertical-align: middle; }
+  .rekap-table { width: 100%; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; }
+  .rekap-table th { padding: 0 10px 8px; text-align: right; font-size: 13px; font-weight: 600; color: var(--text-muted); border-bottom: 2px solid var(--primary); white-space: nowrap; }
+  .rekap-table td { padding: 11px 10px; border-bottom: 1px solid var(--line); text-align: right; white-space: nowrap; }
+  .rekap-table th:first-child, .rekap-table td:first-child { text-align: left; padding-left: 0; }
+  .rekap-table th:last-child, .rekap-table td:last-child { padding-right: 0; }
   .rekap-table tr:last-child td { border-bottom: none; }
-  .rekap-table tr:hover td { background: #f6f3eb; }
 
   /* ── CONFIRM DIALOG ── */
   .confirm-overlay {
-    position: fixed; inset: 0; background: rgba(28,28,23,0.5);
+    position: fixed; inset: 0; background: rgba(3,24,16,0.62);
     z-index: 300; display: flex; align-items: center; justify-content: center;
-    padding: 20px; opacity: 0; pointer-events: none; transition: opacity 0.2s;
-    backdrop-filter: blur(4px);
+    padding: 20px; opacity: 0; visibility: hidden; transition: opacity 0.2s, visibility 0.2s;
   }
-  .confirm-overlay.open { opacity: 1; pointer-events: all; }
-  .confirm-box {
-    background: #fff; border-radius: 1.5rem; padding: 28px;
-    max-width: 320px; width: 100%; text-align: center;
-    box-shadow: 0 20px 60px rgba(0,109,55,0.2);
-  }
-  .confirm-box .confirm-icon { font-size: 44px; margin-bottom: 14px; }
-  .confirm-box h3 { font-family: Georgia, 'Times New Roman', serif; font-size: 18px; font-weight: 700; margin-bottom: 8px; }
-  .confirm-box p { font-size: 13px; color: #6c7b6d; margin-bottom: 20px; line-height: 1.5; }
+  .confirm-overlay.open { opacity: 1; visibility: visible; }
+  .confirm-box { background: #fff; border-radius: var(--radius); padding: 24px; max-width: 380px; width: 100%; box-shadow: var(--shadow-lg); }
+  .confirm-box .confirm-icon { color: var(--danger); margin-bottom: 10px; line-height: 1; }
+  .confirm-box .confirm-icon .material-symbols-outlined { font-size: 32px; }
+  .confirm-box h2 { font-family: var(--display); font-size: 21px; font-weight: 600; line-height: 1.3; margin-bottom: 6px; }
+  .confirm-box p { font-size: 14px; color: var(--text-muted); margin-bottom: 22px; }
   .confirm-btns { display: flex; gap: 10px; }
   .confirm-btns .btn { flex: 1; }
 
   /* ── TOAST ── */
   .toast {
-    position: fixed; bottom: 90px; left: 50%;
-    transform: translateX(-50%) translateY(20px);
-    background: #1c1c17; color: white;
-    padding: 11px 22px; border-radius: 999px;
-    font-size: 13px; font-weight: 600;
-    opacity: 0; transition: all 0.3s; z-index: 400;
-    white-space: nowrap; pointer-events: none;
-    box-shadow: 0 6px 20px rgba(0,0,0,0.25);
+    position: fixed; bottom: calc(84px + env(safe-area-inset-bottom)); left: 50%;
+    transform: translateX(-50%) translateY(12px);
+    background: var(--text); color: #fff;
+    padding: 12px 18px; border-radius: var(--radius-sm);
+    font-size: 14px; font-weight: 600; width: max-content; max-width: calc(100vw - 32px);
+    opacity: 0; transition: opacity 0.2s, transform 0.2s cubic-bezier(.16,1,.3,1); z-index: 400;
+    pointer-events: none; box-shadow: 0 10px 28px -8px rgba(3,24,16,0.5);
   }
   .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
   /* ── PROGRESS BAR ── */
-  .progress-bar { height: 6px; background: #f1eee5; border-radius: 999px; overflow: hidden; margin-top: 6px; }
-  .progress-fill { height: 100%; background: linear-gradient(90deg, #006d37, #2ecc71); border-radius: 999px; transition: width 0.5s ease; }
+  .progress-bar { height: 8px; background: #e1eae5; border-radius: 4px; overflow: hidden; margin-top: 6px; }
+  .progress-fill { height: 100%; background: var(--primary); border-radius: 4px; }
 
   /* ── MISC UTILS ── */
   .text-center { text-align: center; }
-  .text-muted  { color: #6c7b6d; }
-  .text-small  { font-size: 12px; }
+  .text-muted  { color: var(--text-muted); }
+  .text-small  { font-size: 13px; }
   .mt-2 { margin-top: 8px; }
   .mt-3 { margin-top: 12px; }
   .flex-row     { display: flex; align-items: center; gap: 8px; }
   .flex-end     { justify-content: flex-end; }
   .flex-between { justify-content: space-between; }
-  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .grid-2 > * { min-width: 0; }
+  .link-btn { border: 0; background: none; font: inherit; font-weight: 700; color: var(--primary); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 
-  hr.divider { border: none; border-top: 1px solid #bbcbbb40; margin: 14px 0; }
+  hr.divider { border: none; border-top: 1px solid var(--line); margin: 18px 0; }
 
-  .required-note { font-size: 11px; color: #6c7b6d; margin-bottom: 16px; }
-  .required-note span { color: #ba1a1a; }
+  .required-note { font-size: 13px; color: var(--text-muted); margin-bottom: 14px; }
+  .required-note span { color: var(--danger); }
 
   /* ── EMPTY STATE ── */
-  .empty-state { text-align: center; padding: 40px 20px; color: #6c7b6d; }
-  .empty-state .empty-icon { font-size: 52px; margin-bottom: 12px; }
+  .empty-state { text-align: center; padding: 36px 20px; color: var(--text-muted); }
+  .empty-state .empty-icon { margin-bottom: 10px; }
+  .empty-state .material-symbols-outlined { color: #7f9a8c !important; }
   .empty-state p { font-size: 14px; }
+
+  /* ── LAYAR LEBAR ── */
+  @media (min-width: 700px) {
+    .figures { grid-template-columns: repeat(4, 1fr); }
+    .figures.pair { grid-template-columns: repeat(2, 1fr); }
+    .actions { grid-template-columns: 1fr 1fr; }
+    .page-header .flex-row { flex-direction: row; align-items: center; }
+    .card { padding: 24px; }
+    .summary { padding: 28px; }
+    .nama-list { columns: 2; column-gap: 32px; }
+    .nama-row { break-inside: avoid; }
+    input[type="text"], input[type="number"], input[type="date"], input[type="password"], select, textarea { font-size: 15px; }
+  }
+  @media (min-width: 1000px) {
+    .app-header { padding: 14px 28px; }
+    .header-logo { width: 48px; height: 48px; }
+    .header-text h1 { font-size: 21px; }
+    .bottom-nav {
+      top: 76px; right: auto; width: 216px; padding: 20px 14px;
+      border-top: 0; border-right: 1px solid var(--line);
+    }
+    .bottom-nav-inner { flex-direction: column; justify-content: flex-start; gap: 4px; }
+    .nav-item { flex: none; flex-direction: row; justify-content: flex-start; gap: 12px; min-height: 46px; padding: 0 14px; }
+    .nav-item .nav-label { font-size: 14px; }
+    .app-body:not(.auth-mode) .main-content { margin-left: 216px; max-width: 1064px; padding: 30px 36px 48px; }
+    .app-body:not(.auth-mode) .main-content.is-form { max-width: 832px; }
+    .toast { bottom: 28px; }
+    .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: start; margin-bottom: 16px; }
+    .two-col > .card { margin-bottom: 0; }
+  }
+
+  @media (max-width: 480px) {
+    .auth-user #authEmailLabel, .auth-user .role-pill { display: none; }
+    .peserta-item { flex-wrap: wrap; }
+    .peserta-actions { width: 100%; padding-left: 52px; margin-top: -4px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) { * { transition-duration: 0.01ms !important; } }
 
   /* ── PRINT ── */
   @media print {
@@ -450,45 +448,44 @@
     .card { box-shadow: none !important; border: 1px solid #ccc; break-inside: avoid; border-radius: 0 !important; }
   }
   #print-area { display: none; font-family: 'Plus Jakarta Sans', sans-serif; color: #111; }
-  .app-body { background: #fcf9f0; }
+
+  /* ── LOGIN ── */
   .app-body.auth-mode .app-header,
   .app-body.auth-mode .bottom-nav { display: none; }
-
+  .app-body.auth-mode .main-content { max-width: none; padding: 0; }
   .login-page {
-    min-height: 100dvh; display: flex; align-items: center; justify-content: center;
-    padding: 24px 16px; background: radial-gradient(circle at top, #e8f5ee 0, #fcf9f0 42%, #f6f3eb 100%);
+    min-height: 100dvh; padding: 36px 20px;
+    display: grid; align-content: center; justify-items: center; gap: 28px;
+    background: var(--khatam) center top, var(--primary-dark);
   }
-  .login-card {
-    width: 100%; max-width: 420px; background: #fff; border: 1px solid #bbcbbb66;
-    border-radius: 1.25rem; padding: 24px; box-shadow: 0 14px 40px rgba(0,109,55,0.12);
+  .login-brand { width: 100%; max-width: 420px; color: #fff; }
+  .login-mark { width: 64px; height: 64px; color: var(--accent-light); margin-bottom: 14px; }
+  .login-mark img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; }
+  .login-brand h1 { font-family: var(--display); font-size: 30px; font-weight: 600; line-height: 1.2; text-wrap: balance; }
+  .login-brand p { color: var(--accent-light); font-size: 16px; font-weight: 600; margin-top: 8px; }
+  .login-card { width: 100%; max-width: 420px; background: #fff; border-radius: var(--radius); padding: 26px 22px; box-shadow: var(--shadow-lg); }
+  .login-card h2 { font-family: var(--display); font-size: 24px; font-weight: 600; line-height: 1.2; color: var(--primary-dark); margin-bottom: 6px; }
+  .login-card > p { color: var(--text-muted); font-size: 14px; margin-bottom: 20px; }
+  @media (min-width: 900px) {
+    .login-page { grid-template-columns: minmax(0, 480px) 420px; justify-content: center; align-items: center; gap: 88px; }
+    .login-mark { width: 104px; height: 104px; margin-bottom: 24px; }
+    .login-brand { max-width: none; }
+    .login-brand h1 { font-size: 46px; }
+    .login-brand p { font-size: 18px; }
+    .login-card { padding: 34px 32px; }
   }
-  .login-mark {
-    width: 56px; height: 56px; border-radius: 999px;
-    display: flex; align-items: center; justify-content: center;
-    background: linear-gradient(135deg, #006d37, #2ecc71); color: #fff;
-    box-shadow: 0 8px 24px rgba(0,109,55,0.22); margin-bottom: 16px;
-  }
-  .login-card h1 {
-    font-family: Georgia, 'Times New Roman', serif; font-size: 23px; line-height: 1.2;
-    color: #1c1c17; margin-bottom: 6px;
-  }
-  .login-card p { color: #6c7b6d; font-size: 13px; margin-bottom: 18px; }
-  .auth-user {
-    margin-left: auto; display: flex; align-items: center; gap: 8px;
-    font-size: 11px; color: #3d4a3e; min-width: 0;
-  }
-  .auth-user span { max-width: 145px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .role-pill {
-    display: inline-flex; align-items: center; gap: 4px;
-    border-radius: 999px; padding: 4px 9px; font-size: 10px; font-weight: 800;
-    background: #e8f5ee; color: #006d37; border: 1px solid #bbcbbb;
-  }
+
+  .auth-user { display: flex; align-items: center; gap: 10px; font-size: 13px; color: #d3e6db; min-width: 0; flex-shrink: 0; }
+  .auth-user #authEmailLabel { max-width: 200px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .role-pill { border-radius: 6px; padding: 2px 8px; font-size: 12px; font-weight: 700; background: var(--accent-light); color: #3a2a02; }
   .logout-btn {
-    border: 1px solid #bbcbbb; background: #fff; color: #3d4a3e;
-    border-radius: 999px; width: 30px; height: 30px; cursor: pointer;
-    display: inline-flex; align-items: center; justify-content: center;
+    border: 0; background: #0d5a3d; color: #fff; border-radius: var(--radius-sm);
+    width: 42px; height: 42px; cursor: pointer; flex-shrink: 0;
+    display: inline-flex; align-items: center; justify-content: center; transition: background-color 0.18s;
   }
-  ::selection { background: rgba(46,204,113,0.25); color: #1c1c17; }
+  .logout-btn:hover { background: #12734f; }
+  .logout-btn .material-symbols-outlined { font-size: 20px !important; }
+  ::selection { background: #f1dfab; color: var(--text); }
 </style>
 </head>
 <body class="app-body">
@@ -496,16 +493,16 @@
 <!-- HEADER -->
 <header class="app-header">
   <div class="header-top">
-    <div class="header-logo"><span id="header-logo-inner">🕌</span></div>
+    <div class="header-logo"><span id="header-logo-inner"><svg class="khatam-mark" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M10 10h28v28H10z"/><path d="M24 4.2 43.8 24 24 43.8 4.2 24z"/><circle cx="24" cy="24" r="6" fill="currentColor" stroke="none"/></svg></span></div>
     <div class="header-text">
       <h1 id="header-title">Al Imam Asy-Syafi'i</h1>
       <p id="header-sub">Sistem Penerimaan Siswa Baru · Tarakan</p>
     </div>
-    <div class="header-badge" id="header-badge">2026/2027</div>
+    <div class="header-badge" id="header-badge">2027/2028</div>
     <div class="auth-user" id="authUserBox" style="display:none">
       <span class="role-pill" id="authRoleLabel">Petugas</span>
       <span id="authEmailLabel"></span>
-      <button class="logout-btn" onclick="logout()" title="Keluar">
+      <button class="logout-btn" onclick="logout()" title="Keluar" aria-label="Keluar">
         <span class="material-symbols-outlined" style="font-size:16px">logout</span>
       </button>
     </div>
@@ -518,7 +515,7 @@
 </div>
 
 <!-- BOTTOM NAV -->
-<nav class="bottom-nav">
+<nav class="bottom-nav" aria-label="Menu utama">
   <div class="bottom-nav-inner">
     <button class="nav-item active" onclick="showPage('home')" id="nav-home">
       <span class="nav-icon material-symbols-outlined">dashboard</span>
@@ -545,9 +542,9 @@
 
 <!-- CONFIRM DIALOG -->
 <div class="confirm-overlay" id="confirmOverlay">
-  <div class="confirm-box">
-    <div class="confirm-icon" id="confirmIcon">⚠️</div>
-    <h3 id="confirmTitle">Konfirmasi</h3>
+  <div class="confirm-box" role="alertdialog" aria-modal="true" aria-labelledby="confirmTitle" aria-describedby="confirmMsg">
+    <div class="confirm-icon"><span class="material-symbols-outlined" id="confirmIcon">warning</span></div>
+    <h2 id="confirmTitle">Konfirmasi</h2>
     <p id="confirmMsg">Apakah Anda yakin?</p>
     <div class="confirm-btns">
       <button class="btn btn-outline" onclick="closeConfirm()">Batal</button>
@@ -557,7 +554,7 @@
 </div>
 
 <!-- TOAST -->
-<div class="toast" id="toast"></div>
+<div class="toast" id="toast" role="status"></div>
 
 <!-- PRINT AREA -->
 <div id="print-area"></div>
@@ -653,11 +650,13 @@ function renderLogin(message = '') {
   updateAuthHeader();
   document.getElementById('main-content').innerHTML = `
     <div class="login-page">
+      <div class="login-brand">
+        <div class="login-mark">${DB.logo ? `<img src="${DB.logo}" alt="">` : KHATAM_MARK}</div>
+        <h1>${esc(DB.lembaga.nama)}</h1>
+        <p>SPMB ${esc(DB.lembaga.tahunAjaran)}</p>
+      </div>
       <div class="login-card">
-        <div class="login-mark">
-          <span class="material-symbols-outlined" style="font-size:28px">lock</span>
-        </div>
-        <h1>Login SPMB</h1>
+        <h2>Login SPMB</h2>
         <p>Masuk menggunakan akun Supabase Auth yang sudah dibuat untuk admin atau petugas.</p>
 
         ${!SUPABASE_READY ? `
@@ -753,7 +752,7 @@ async function initLocalCache() {
 async function initAuth() {
   await initLocalCache();
   if (!supabaseClient) {
-    renderLogin('⚠️ Supabase tidak dapat dimuat. Periksa koneksi internet dan refresh halaman.');
+    renderLogin('Supabase tidak dapat dimuat. Periksa koneksi internet dan refresh halaman.');
     return;
   }
 
@@ -764,7 +763,7 @@ async function initAuth() {
     sessionData = data;
   } catch (err) {
     console.error('Supabase getSession error:', err);
-    renderLogin('⚠️ Gagal menghubungkan ke Supabase: ' + err.message + '. Periksa koneksi internet lalu refresh.');
+    renderLogin('Gagal menghubungkan ke Supabase: ' + err.message + '. Periksa koneksi internet lalu refresh.');
     return;
   }
 
@@ -792,6 +791,9 @@ async function initAuth() {
 // UPDATE HEADER DARI DATA LEMBAGA
 // ═══════════════════════════════════════════════════
 
+// Lambang bawaan saat logo lembaga belum diunggah
+const KHATAM_MARK = '<svg class="khatam-mark" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M10 10h28v28H10z"/><path d="M24 4.2 43.8 24 24 43.8 4.2 24z"/><circle cx="24" cy="24" r="6" fill="currentColor" stroke="none"/></svg>';
+
 function updateHeaderInfo() {
   const l = DB.lembaga;
   const badgeEl = document.getElementById('header-badge');
@@ -806,7 +808,7 @@ function updateHeaderInfo() {
     if (logo) {
       logoEl.innerHTML = `<img src="${logo}" style="width:100%;height:100%;object-fit:cover;border-radius:999px;">`;
     } else {
-      logoEl.innerHTML = '🕌';
+      logoEl.innerHTML = KHATAM_MARK;
     }
   }
 }
@@ -861,6 +863,7 @@ async function idbPutAll(storeName, items) {
     return new Promise((resolve, reject) => {
       const tx = db.transaction(storeName, 'readwrite');
       const store = tx.objectStore(storeName);
+      store.clear(); // tanpa ini, data yang sudah dihapus muncul lagi saat aplikasi dibuka ulang
       items.forEach(item => store.put(item));
       tx.oncomplete = () => resolve();
       tx.onerror = e => reject(e.target.error);
@@ -940,7 +943,7 @@ const DB = {
     return JSON.parse(localStorage.getItem('spmb_lembaga') || JSON.stringify({
       nama: "Pondok Pesantren Al Imam Asy-Syafi'i",
       alamat: "Tarakan, Kalimantan Utara",
-      tahunAjaran: "2026/2027"
+      tahunAjaran: "2027/2028"
     }));
   },
   set lembaga(v) {
@@ -1044,8 +1047,12 @@ function mapSiswaFromRemote(row) {
     pengarah: row.pengarah || '',
     pengarahLain: row.pengarah_lain || '',
     kesiapan: row.kesiapan || '',
+    hobi: row.hobi || '',
+    citaCita: row.cita_cita || '',
+    kesehatan: row.kesehatan || '',
+    alergi: row.alergi || '',
+    trauma: row.trauma || '',
     catatanWawancara: row.catatan_wawancara || '',
-    foto: row.foto_url || '',
     halaqah: row.halaqah || '',
     keputusan: row.keputusan || 'Menunggu',
     namaPetugas: row.nama_petugas || '',
@@ -1079,8 +1086,12 @@ function mapOrtuFromRemote(row, siswaList = []) {
     catatanPendidikan: row.catatan_pendidikan || '',
     pembayaranPangkal: row.pembayaran_pangkal || '',
     spp: row.spp ? String(row.spp) : '',
+    uangPangkal: row.uang_pangkal || null,
+    uangBuku: row.uang_buku || '',
+    kesehatanAnak: row.kesehatan_anak || '',
+    alergiAnak: row.alergi_anak || '',
+    traumaAnak: row.trauma_anak || '',
     catatanPembiayaan: row.catatan_pembiayaan || '',
-    foto: row.foto_url || '',
     namaPetugas: row.nama_petugas || '',
     tanggalWawancara: row.tanggal_wawancara || '',
     statusPersetujuan: row.status_persetujuan || 'Menunggu',
@@ -1103,8 +1114,12 @@ function siswaToRemoteRow(s) {
     pengarah: s.pengarah || null,
     pengarah_lain: s.pengarahLain || null,
     kesiapan: s.kesiapan || null,
+    hobi: s.hobi || null,
+    cita_cita: s.citaCita || null,
+    kesehatan: s.kesehatan || null,
+    alergi: s.alergi || null,
+    trauma: s.trauma || null,
     catatan_wawancara: s.catatanWawancara || null,
-    foto_url: null,
     halaqah: s.halaqah || null,
     keputusan: s.keputusan || 'Menunggu',
     nama_petugas: currentUser?.email || s.namaPetugas || null,
@@ -1129,8 +1144,12 @@ function ortuToRemoteRow(o) {
     catatan_pendidikan: o.catatanPendidikan || null,
     pembayaran_pangkal: o.pembayaranPangkal || null,
     spp: maybeNumber(o.spp),
+    uang_pangkal: maybeNumber(o.uangPangkal),
+    uang_buku: o.uangBuku || null,
+    kesehatan_anak: o.kesehatanAnak || null,
+    alergi_anak: o.alergiAnak || null,
+    trauma_anak: o.traumaAnak || null,
     catatan_pembiayaan: o.catatanPembiayaan || null,
-    foto_url: null,
     nama_petugas: currentUser?.email || o.namaPetugas || null,
     petugas_id: currentUser?.id || null,
     tanggal_wawancara: o.tanggalWawancara || null,
@@ -1160,6 +1179,7 @@ async function loadSupabaseData({ rerender = true, force = false } = {}) {
       id, peserta_id, jenis_test, umur, tanggal_lahir,
       asal_sekolah, baca_quran, hafalan, detail_hafalan,
       pengarah, pengarah_lain, kesiapan, catatan_wawancara,
+      hobi, cita_cita, kesehatan, alergi, trauma,
       halaqah, keputusan, nama_petugas, tanggal_wawancara,
       petugas_id, created_at, updated_at
     `).order('updated_at', { ascending: false });
@@ -1168,6 +1188,7 @@ async function loadSupabaseData({ rerender = true, force = false } = {}) {
       no_hp_ortu, alamat_ortu, sumber_info, sumber_info_lain,
       pengarah_ortu, siap_keputusan, kerjasama_sanksi,
       catatan_pendidikan, pembayaran_pangkal, spp,
+      uang_pangkal, uang_buku, kesehatan_anak, alergi_anak, trauma_anak,
       catatan_pembiayaan, nama_petugas, tanggal_wawancara,
       petugas_id, status_persetujuan, created_at, updated_at
     `).order('updated_at', { ascending: false });
@@ -1178,10 +1199,17 @@ async function loadSupabaseData({ rerender = true, force = false } = {}) {
       ortuQ    = ortuQ.gt('updated_at', lastSync);
     }
 
-    const [pesertaRes, siswaRes, ortuRes] = await Promise.all([pesertaQ, siswaQ, ortuQ]);
+    // Sinkron bertahap tidak melihat data yang dihapus, jadi daftar ID server ikut diambil untuk dicocokkan
+    const idQ = isIncremental ? [
+      supabaseClient.from('peserta').select('id'),
+      supabaseClient.from('wawancara_santri').select('id:peserta_id'),
+      supabaseClient.from('wawancara_ortu').select('id:peserta_id'),
+    ] : [];
+    const [pesertaRes, siswaRes, ortuRes, ...idRes] = await Promise.all([pesertaQ, siswaQ, ortuQ, ...idQ]);
     if (pesertaRes.error) throw pesertaRes.error;
     if (siswaRes.error)   throw siswaRes.error;
     if (ortuRes.error)    throw ortuRes.error;
+    idRes.forEach(r => { if (r.error) throw r.error; });
 
     const now = new Date().toISOString();
 
@@ -1235,6 +1263,16 @@ async function loadSupabaseData({ rerender = true, force = false } = {}) {
       });
     }
 
+    const cocok = idRes.every((r, i) => {
+      const lokal = [_memCache.peserta, _memCache.siswa, _memCache.ortu][i];
+      const ids = new Set(r.data.map(x => x.id));
+      return ids.size === lokal.length && lokal.every(x => ids.has(x.id));
+    });
+    if (!cocok) {
+      isLoadingRemote = false;
+      return await loadSupabaseData({ rerender, force: true });
+    }
+
     // Persist to IndexedDB (non-blocking)
     idbPutAll('peserta', _memCache.peserta);
     idbPutAll('siswa', _memCache.siswa);
@@ -1267,6 +1305,7 @@ async function reloadSiswaOnly() {
     id, peserta_id, jenis_test, umur, tanggal_lahir,
     asal_sekolah, baca_quran, hafalan, detail_hafalan,
     pengarah, pengarah_lain, kesiapan, catatan_wawancara,
+      hobi, cita_cita, kesehatan, alergi, trauma,
     halaqah, keputusan, nama_petugas, tanggal_wawancara,
     petugas_id, created_at, updated_at
   `).order('updated_at', { ascending: false });
@@ -1287,6 +1326,7 @@ async function reloadOrtuOnly() {
     no_hp_ortu, alamat_ortu, sumber_info, sumber_info_lain,
     pengarah_ortu, siap_keputusan, kerjasama_sanksi,
     catatan_pendidikan, pembayaran_pangkal, spp,
+      uang_pangkal, uang_buku, kesehatan_anak, alergi_anak, trauma_anak,
     catatan_pembiayaan, nama_petugas, tanggal_wawancara,
     petugas_id, status_persetujuan, created_at, updated_at
   `).order('updated_at', { ascending: false });
@@ -1409,15 +1449,11 @@ async function upsertOrtuBulkRemote(ortuList) {
 
 async function deleteAllRemote() {
   if (!usingSupabase()) return;
-  // Hapus semua record wawancara + peserta
-  const [r1, r2, r3] = await Promise.all([
-    supabaseClient.from('wawancara_santri').delete().gte('created_at', '1970-01-01'),
-    supabaseClient.from('wawancara_ortu').delete().gte('created_at', '1970-01-01'),
-    supabaseClient.from('peserta').delete().gte('created_at', '1970-01-01'),
-  ]);
-  if (r1.error) throw r1.error;
-  if (r2.error) throw r2.error;
-  if (r3.error) throw r3.error;
+  // Berurutan: wawancara merujuk ke peserta, jadi peserta dihapus terakhir
+  for (const tabel of ['wawancara_santri', 'wawancara_ortu', 'peserta']) {
+    const { error } = await supabaseClient.from(tabel).delete().gte('created_at', '1970-01-01');
+    if (error) throw error;
+  }
 }
 
 async function deleteAllPesertaRemote() {
@@ -1433,7 +1469,7 @@ async function deleteAllPesertaRemote() {
 
 let _confirmCallback = null;
 
-function showConfirm(title, msg, cb, icon = '🗑️', okLabel = 'Hapus', okClass = 'btn-danger') {
+function showConfirm(title, msg, cb, icon = 'delete', okLabel = 'Hapus', okClass = 'btn-danger') {
   _confirmCallback = cb;
   document.getElementById('confirmTitle').textContent = title;
   document.getElementById('confirmMsg').textContent = msg;
@@ -1493,13 +1529,15 @@ function showPage(page) {
     page = 'home';
   }
   currentPage = page;
-  document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
-  const navEl = document.getElementById('nav-' + page);
-  if (navEl) navEl.classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(el => { el.classList.remove('active'); el.removeAttribute('aria-current'); });
+  const navEl = document.getElementById('nav-' + (isAdmin() ? page.replace('-form', '') : page.endsWith('-form') ? 'home' : page));
+  if (navEl) { navEl.classList.add('active'); navEl.setAttribute('aria-current', 'page'); }
   updateAuthHeader();
 
   const mc = document.getElementById('main-content');
   mc.innerHTML = '';
+  mc.classList.toggle('is-form', page.endsWith('-form') || page === 'pengaturan');
+  window.scrollTo(0, 0);
 
   if (page === 'home') renderHome();
   else if (page === 'siswa') renderSiswaList();
@@ -1538,82 +1576,56 @@ function renderHome() {
       <p>Selamat datang di SPMB Al Imam Asy-Syafi'i Tarakan</p>
     </div>
 
-    <div class="alert ${usingSupabase() ? 'alert-success' : 'alert-info'}" style="align-items:flex-start">
-      <span><span class="material-symbols-outlined" style="font-size:15px;vertical-align:middle;line-height:1;color:inherit;flex-shrink:0">${usingSupabase() ? 'cloud_done' : 'info'}</span></span>
-      <span>${usingSupabase()
-        ? `Data tersimpan di <strong>cloud Supabase</strong> &mdash; dapat diakses dari perangkat manapun selama ada internet.`
-        : 'Data tersimpan di perangkat ini. Jangan hapus cache browser untuk menjaga data tetap aman.'
-      }</span>
-    </div>
+    <!-- RINGKASAN -->
+    <section class="summary">
+      <p class="summary-lead"><strong>${total}</strong> wawancara siswa dari ${peserta.length} peserta</p>
+      <div class="progress-bar"><div class="progress-fill" style="width:${peserta.length ? Math.min(100, total / peserta.length * 100) : 0}%"></div></div>
+      <dl class="figures pair">
+        <div><dt>Wawancara Ortu</dt><dd>${ortu.length}</dd></div>
+        <div><dt>Ortu Belum Dipasang</dt><dd>${total - paired}</dd></div>
+      </dl>
+    </section>
 
-    <!-- STATISTIK -->
-    <div class="stats-grid">
-      <div class="stat-card">
-        <div class="stat-number">${peserta.length}</div>
-        <div class="stat-label">Database Peserta</div>
+    <!-- AKSI WAWANCARA -->
+    ${peserta.length === 0 ? `
+      <div class="alert alert-warning">
+        <span class="material-symbols-outlined">warning</span>
+        <span>${isAdmin() ? 'Tambahkan database nama peserta di menu <strong>Siswa</strong> terlebih dahulu.' : 'Database peserta belum tersedia. Hubungi admin untuk menambahkan data siswa baru.'}</span>
       </div>
-      <div class="stat-card">
-        <div class="stat-number">${total}</div>
-        <div class="stat-label">Sudah Wawancara</div>
-      </div>
-      <div class="stat-card">
-        <div class="stat-number">${ortu.length}</div>
-        <div class="stat-label">Wawancara Ortu</div>
-      </div>
-      <div class="stat-card">
-        <div class="stat-number">${total - paired}</div>
-        <div class="stat-label">Ortu Belum Dipasang</div>
-      </div>
+    ` : ''}
+    <div class="actions">
+      <button class="btn btn-primary" onclick="showPage('siswa-form')" ${peserta.length===0?'style="opacity:0.5"':''}>
+        <span class="material-symbols-outlined">school</span> Tambah Wawancara Siswa
+      </button>
+      <button class="btn btn-accent" onclick="showPage('ortu-form')" ${peserta.length===0?'style="opacity:0.5"':''}>
+        <span class="material-symbols-outlined">family_restroom</span> Tambah Wawancara Ortu/Wali
+      </button>
     </div>
 
     <!-- SEBARAN -->
     <div class="card">
       <div class="card-title"><span class="material-symbols-outlined" style="font-size:15px;vertical-align:middle;line-height:1">bar_chart</span> Sebaran Per Tingkatan</div>
       ${peserta.length === 0 ? '<p class="text-muted text-small">Belum ada database peserta.</p>' : `
-        <div style="margin-bottom:10px">
-          <div class="flex-row flex-between" style="margin-bottom:4px">
-            <span class="text-small">MTs Putra</span>
-            <span class="text-small">${pMtspa.length} siswa · ${mtspa} wawancara</span>
+        ${[
+          ['MTs Putra', 'siswa', pMtspa.length, mtspa, 'var(--putra)'],
+          ['MTs Putri', 'siswi', pMtspi.length, mtspi, 'var(--putri)'],
+          ['MA', 'siswa/i', pMa.length, ma, 'var(--ma)'],
+        ].map(([nama, sebutan, jumlah, wawancara, warna]) => `
+          <div class="level">
+            <div class="level-head"><strong>${nama}</strong><span>${jumlah} ${sebutan} · ${wawancara} wawancara</span></div>
+            <div class="progress-bar"><div class="progress-fill" style="width:${jumlah ? Math.min(100, wawancara / jumlah * 100) : 0}%;background:${warna}"></div></div>
           </div>
-          <div class="progress-bar"><div class="progress-fill" style="width:${pMtspa.length?mtspa/pMtspa.length*100:0}%"></div></div>
-        </div>
-        <div style="margin-bottom:10px">
-          <div class="flex-row flex-between" style="margin-bottom:4px">
-            <span class="text-small">MTs Putri</span>
-            <span class="text-small">${pMtspi.length} siswi · ${mtspi} wawancara</span>
-          </div>
-          <div class="progress-bar"><div class="progress-fill" style="width:${pMtspi.length?mtspi/pMtspi.length*100:0}%;background:linear-gradient(90deg,#c2185b,#e91e63)"></div></div>
-        </div>
-        <div>
-          <div class="flex-row flex-between" style="margin-bottom:4px">
-            <span class="text-small">MA</span>
-            <span class="text-small">${pMa.length} siswa/i · ${ma} wawancara</span>
-          </div>
-          <div class="progress-bar"><div class="progress-fill" style="width:${pMa.length?ma/pMa.length*100:0}%;background:linear-gradient(90deg,#c8a44a,#e8c87a)"></div></div>
-        </div>
+        `).join('')}
       `}
     </div>
 
-    <!-- AKSI WAWANCARA -->
-    <div class="card">
-      <div class="card-title"><span class="material-symbols-outlined" style="font-size:15px;vertical-align:middle;line-height:1">mic</span> Tambah Wawancara</div>
-      <div style="display:flex;flex-direction:column;gap:10px">
-        ${peserta.length === 0 ? `
-          <div class="alert alert-warning" style="margin:0">
-            <span><span class="material-symbols-outlined" style="font-size:15px;vertical-align:middle;line-height:1;color:inherit;flex-shrink:0">warning</span></span>
-            <span>${isAdmin() ? 'Tambahkan database nama peserta di menu <strong>Siswa</strong> terlebih dahulu.' : 'Database peserta belum tersedia. Hubungi admin untuk menambahkan data siswa baru.'}</span>
-          </div>
-        ` : ''}
-        <button class="btn btn-primary btn-full" onclick="showPage('siswa-form')" ${peserta.length===0?'style="opacity:0.5"':''}>
-          <span class="material-symbols-outlined" style="font-size:15px;vertical-align:middle;line-height:1">school</span> Tambah Wawancara Siswa
-        </button>
-        <button class="btn btn-accent btn-full" onclick="showPage('ortu-form')" ${peserta.length===0?'style="opacity:0.5"':''}>
-          <span class="material-symbols-outlined" style="font-size:15px;vertical-align:middle;line-height:1">family_restroom</span> Tambah Wawancara Ortu/Wali
-        </button>
-      </div>
-    </div>
-
-
+    <p class="sync-note">
+      <span class="material-symbols-outlined">${usingSupabase() ? 'cloud_done' : 'info'}</span>
+      <span>${usingSupabase()
+        ? 'Data tersimpan di <strong>cloud Supabase</strong> &mdash; dapat diakses dari perangkat manapun selama ada internet.'
+        : 'Data tersimpan di perangkat ini. Jangan hapus cache browser untuk menjaga data tetap aman.'
+      }</span>
+    </p>
   `;
 }
 
@@ -1625,17 +1637,17 @@ async function tambahPesertaSatu() {
   if (!requireAdmin('Tambah data siswa baru')) return;
   const nama = (document.getElementById('inputNamaPeserta').value || '').trim();
   const tingkatan = document.getElementById('inputTingkatanPeserta').value;
-  if (!nama) { showToast('⚠️ Nama peserta wajib diisi'); return; }
-  if (!tingkatan) { showToast('⚠️ Tingkatan wajib dipilih'); return; }
+  if (!nama) { showToast('Nama peserta wajib diisi'); return; }
+  if (!tingkatan) { showToast('Tingkatan wajib dipilih'); return; }
 
   // Cek duplikat
   const existing = DB.peserta.find(p => p.nama.toLowerCase() === nama.toLowerCase() && p.tingkatan === tingkatan);
-  if (existing) { showToast('⚠️ Nama ini sudah ada di database!'); return; }
+  if (existing) { showToast('Nama ini sudah ada di database!'); return; }
 
   if (usingSupabase()) {
     try {
       await savePesertaRemote([{ nama, tingkatan }]);
-      showToast(`✅ ${nama} ditambahkan ke database`);
+      showToast(`${nama} ditambahkan ke database`);
       renderSiswaList();
     } catch (err) {
       showToast('Gagal menyimpan peserta: ' + err.message, 3500);
@@ -1648,7 +1660,7 @@ async function tambahPesertaSatu() {
   // Urutkan A-Z per tingkatan
   list.sort((a, b) => a.tingkatan.localeCompare(b.tingkatan) || a.nama.localeCompare(b.nama));
   DB.peserta = list;
-  showToast(`✅ ${nama} ditambahkan ke database`);
+  showToast(`${nama} ditambahkan ke database`);
   renderSiswaList();
 }
 
@@ -1662,7 +1674,7 @@ function hapusPeserta(id) {
       return;
     }
     DB.peserta = DB.peserta.filter(p => p.id !== id);
-    showToast('✅ Peserta dihapus dari database');
+    showToast('Peserta dihapus dari database');
     renderSiswaList();
   });
 }
@@ -1680,11 +1692,11 @@ function hapusSemuaPeserta() {
         return;
       }
       DB.peserta = [];
-      showToast('✅ Database peserta dikosongkan');
+      showToast('Database peserta dikosongkan');
       if (usingSupabase()) await loadSupabaseData();
       else renderSiswaList();
     },
-    '🗑️', 'Hapus Semua', 'btn-danger'
+    'delete', 'Hapus Semua', 'btn-danger'
   );
 }
 
@@ -1711,7 +1723,7 @@ async function downloadTemplatePeserta() {
   ], { origin: 'A6' });
   XLSX.utils.book_append_sheet(wb, ws, 'Database Peserta');
   XLSX.writeFile(wb, 'Template_Database_Peserta_SPMB.xlsx');
-  showToast('✅ Template Excel didownload!');
+  showToast('Template Excel didownload!');
 }
 
 // ── Import massal dari Excel ──
@@ -1746,7 +1758,7 @@ async function importPesertaExcel(e) {
       }
 
       if (baru.length === 0) {
-        showToast('⚠️ Tidak ada data valid yang ditemukan. Cek format file.');
+        showToast('Tidak ada data valid yang ditemukan. Cek format file.');
         return;
       }
 
@@ -1774,11 +1786,11 @@ async function importPesertaExcel(e) {
         // Urutkan A-Z
         existing.sort((a, b) => a.tingkatan.localeCompare(b.tingkatan) || a.nama.localeCompare(b.nama));
         DB.peserta = existing;
-        showToast(`✅ ${ditambah} peserta ditambahkan${baru.length-ditambah>0?' ('+( baru.length-ditambah)+' duplikat dilewati)':''}!`);
+        showToast(`${ditambah} peserta ditambahkan${baru.length-ditambah>0?' ('+( baru.length-ditambah)+' duplikat dilewati)':''}!`);
         renderSiswaList();
-      }, '📥', 'Import', 'btn-primary');
+      }, 'upload_file', 'Import', 'btn-primary');
     } catch(err) {
-      showToast('❌ Gagal membaca file: ' + err.message);
+      showToast('Gagal membaca file: ' + err.message);
     }
   };
   reader.readAsArrayBuffer(file);
@@ -1797,7 +1809,7 @@ async function exportPesertaExcel() {
   ws['!cols'] = [{wch:5},{wch:32},{wch:14}];
   XLSX.utils.book_append_sheet(wb, ws, 'Database Peserta');
   XLSX.writeFile(wb, `Database_Peserta_SPMB_${new Date().toISOString().split('T')[0]}.xlsx`);
-  showToast('✅ Daftar peserta di-export ke Excel!');
+  showToast('Daftar peserta di-export ke Excel!');
 }
 
 // ═══════════════════════════════════════════════════
@@ -1817,11 +1829,9 @@ function renderSiswaList() {
       </div>
     </div>
 
-    <div class="card" style="background:#f6f3eb;border-style:dashed">
-      <p class="text-small text-muted" style="margin:0">
-        <span class="material-symbols-outlined" style="font-size:15px;vertical-align:middle;line-height:1">info</span>
-        Daftar hasil wawancara seluruh peserta kini ada di halaman <strong onclick="showPage('rekap')" style="cursor:pointer;color:var(--primary);text-decoration:underline">Rekap → Daftar Seluruh Peserta</strong>.
-      </p>
+    <div class="alert alert-info">
+      <span class="material-symbols-outlined">info</span>
+      <span>Daftar hasil wawancara seluruh peserta kini ada di halaman <button class="link-btn" onclick="showPage('rekap')">Rekap → Daftar Seluruh Peserta</button>.</span>
     </div>
 
     ${isAdmin() ? `
@@ -1835,7 +1845,7 @@ function renderSiswaList() {
 
       <!-- Form tambah satu-satu -->
       <div style="display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap">
-        <input type="text" id="inputNamaPeserta" placeholder="Nama lengkap peserta..." style="flex:1;min-width:140px">
+        <input type="text" id="inputNamaPeserta" placeholder="Nama lengkap peserta..." style="flex:1;min-width:220px">
         <select id="inputTingkatanPeserta" style="width:auto;flex-shrink:0">
           <option value="">Tingkatan</option>
           <option value="MTs Putra">MTs Putra</option>
@@ -1867,7 +1877,7 @@ function renderSiswaList() {
       <!-- Daftar per tingkatan -->
       ${peserta.length === 0 ? `
         <div class="empty-state" style="padding:20px">
-          <div class="empty-icon"><span class="material-symbols-outlined" style="font-size:48px;vertical-align:middle;line-height:1;color:#bbcbbb">group_add</span></div>
+          <div class="empty-icon"><span class="material-symbols-outlined" style="font-size:48px;vertical-align:middle;line-height:1">group_add</span></div>
           <p>Belum ada data. Tambah satu-satu atau import Excel.</p>
         </div>
       ` : `
@@ -1875,17 +1885,17 @@ function renderSiswaList() {
           const list = peserta.filter(p => p.tingkatan === t);
           if (list.length === 0) return '';
           return `
-            <div style="margin-bottom:12px">
-              <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px">
+            <div class="nama-group">
+              <div class="nama-head">
                 ${getTingkatanBadge(t)}
                 <span class="text-small text-muted">${list.length} peserta</span>
               </div>
-              <div style="display:flex;flex-direction:column;gap:4px">
+              <div class="nama-list">
                 ${list.map((p, idx) => `
-                  <div style="display:flex;align-items:center;gap:8px;padding:7px 10px;background:var(--bg);border-radius:var(--radius-sm);border:1px solid var(--border)">
-                    <span style="font-size:11px;color:var(--text-light);width:20px;text-align:right;flex-shrink:0">${idx+1}</span>
-                    <span style="flex:1;font-size:13px;font-weight:500">${esc(p.nama)}</span>
-                    <button class="btn-icon danger" style="width:28px;height:28px;font-size:13px" onclick="hapusPeserta('${p.id}')" title="Hapus"><span class="material-symbols-outlined" style="font-size:13px;vertical-align:middle;line-height:1">close</span></button>
+                  <div class="nama-row">
+                    <span class="no">${idx+1}</span>
+                    <span class="nama">${esc(p.nama)}</span>
+                    <button class="btn-icon danger" onclick="hapusPeserta('${p.id}')" title="Hapus" aria-label="Hapus ${esc(p.nama)}"><span class="material-symbols-outlined">close</span></button>
                   </div>
                 `).join('')}
               </div>
@@ -1908,7 +1918,7 @@ function deleteSiswa(id) {
       return;
     }
     DB.siswa = DB.siswa.filter(s => s.id !== id);
-    showToast('✅ Data siswa dihapus');
+    showToast('Data siswa dihapus');
     renderSiswaList();
   });
 }
@@ -1926,6 +1936,80 @@ let _editOrtuId = null;
 // SISWA FORM
 // ═══════════════════════════════════════════════════
 
+// Ubah biaya dan batas waktu di sini saja; form, cetak, dan rekap mengikuti
+const BIAYA = {
+  pendaftaran: 150000,
+  pangkal: 5100000,
+  uangMuka: 3000000,
+  batasUangMuka: '2028-05-15',
+  spp: [800000, 1000000, 1200000],
+};
+const PANGKAL_LAMA = 5000000; // kesepakatan sebelum kolom uang_pangkal ada
+
+function pangkalOrtu(o) { return Number(o.uangPangkal) || PANGKAL_LAMA; }
+
+// Termasuk nominal lama yang masih dipakai data tersimpan
+function daftarSpp(ortu) {
+  return [...new Set([...BIAYA.spp, ...ortu.map(o => Number(o.spp)).filter(Boolean)])].sort((a, b) => a - b);
+}
+
+// Tanggal menurut jam perangkat, bukan UTC (UTC masih kemarin sebelum pukul 08.00 WITA)
+function hariIni() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+
+let _jenisTestTerakhir = 'Offline';
+
+function pilihan(label, name, opsi, nilai, wajib = true) {
+  return `
+    <div class="form-group" role="radiogroup" aria-label="${esc(label)}">
+      <label>${label} ${wajib ? '<span class="req">*</span>' : '<span class="hint">(opsional)</span>'}</label>
+      <div class="radio-group">
+        ${opsi.map((o, i) => {
+          const [v, teks] = Array.isArray(o) ? o : [o, o];
+          return `<div class="radio-btn">
+            <input type="radio" name="${name}" id="${name}_${i}" value="${esc(v)}" ${nilai === v ? 'checked' : ''}>
+            <label for="${name}_${i}">${esc(teks)}</label>
+          </div>`;
+        }).join('')}
+      </div>
+    </div>`;
+}
+
+// "Tidak ada" / "Ada" + rincian. Tersimpan sebagai satu teks: "Tidak ada" atau rinciannya.
+function pilihanAda(label, name, contoh, nilai) {
+  const status = !nilai ? '' : nilai === 'Tidak ada' ? 'Tidak ada' : 'Ada';
+  return pilihan(label, name, ['Tidak ada', 'Ada'], status).replace(/<\/div>\s*$/, `
+      <input type="text" class="rincian" id="${name}Rincian" aria-label="Rincian ${esc(label)}" placeholder="${esc(contoh)}" value="${status === 'Ada' ? esc(nilai) : ''}">
+    </div>`);
+}
+
+function nilaiAda(name) {
+  return getRadioVal(name) === 'Ada' ? document.getElementById(name + 'Rincian').value.trim() : getRadioVal(name);
+}
+
+// Mengembalikan true dan menampilkan pesan untuk isian wajib pertama yang masih kosong
+function adaYangKosong(daftar) {
+  const kosong = daftar.find(([nilai]) => !nilai);
+  if (kosong) showToast(kosong[1]);
+  return !!kosong;
+}
+
+function pertanyaanKesehatan(k, nilai) {
+  return pilihanAda('Riwayat penyakit', 'kesehatan' + k, 'Sebutkan penyakit, obat rutin, atau keluhan', nilai[0])
+    + pilihanAda('Alergi', 'alergi' + k, 'Sebutkan makanan, obat, atau lainnya', nilai[1])
+    + pilihanAda('Trauma', 'trauma' + k, 'Sebutkan yang perlu diketahui pembina', nilai[2]);
+}
+
+function tombolForm(simpan, batal) {
+  return `
+    <div class="form-actions">
+      <button class="btn btn-outline" onclick="${batal}">Batal</button>
+      <button class="btn btn-primary" onclick="${simpan}"><span class="material-symbols-outlined" style="font-size:20px">save</span> Simpan</button>
+    </div>`;
+}
+
 function renderSiswaForm() {
   const isEdit = !!_editSiswaId;
   const data = isEdit ? DB.siswa.find(s => s.id === _editSiswaId) || {} : {};
@@ -1935,271 +2019,80 @@ function renderSiswaForm() {
       <div class="flex-row">
         <button class="btn btn-outline btn-sm" onclick="_editSiswaId=null; showPage(isAdmin() ? 'siswa' : 'home')"><span class="material-symbols-outlined" style="font-size:14px;vertical-align:middle;line-height:1">arrow_back</span> Kembali</button>
         <div>
-          <h2>${isEdit ? '✏️ Edit' : '<span class="material-symbols-outlined" style="font-size:20px;vertical-align:middle;line-height:1">add_circle</span>'} Wawancara Siswa</h2>
+          <h2>${isEdit ? 'Edit' : '<span class="material-symbols-outlined" style="font-size:20px;vertical-align:middle;line-height:1">add_circle</span>'} Wawancara Siswa</h2>
         </div>
       </div>
     </div>
 
-    <p class="required-note"><span>*</span> Wajib diisi</p>
+    <p class="required-note"><span>*</span> Wajib diisi · Tanggal wawancara otomatis: <strong>${formatTanggal(data.tanggalWawancara || hariIni())}</strong></p>
 
-    <!-- PILIH PESERTA DARI DATABASE -->
     <div class="card">
-      <div class="card-title"><span class="material-symbols-outlined" style="font-size:15px;vertical-align:middle;line-height:1">person_search</span> Pilih Peserta</div>
-
+      <div class="card-title">Peserta</div>
       ${DB.peserta.length === 0 ? `
-        <div class="alert alert-warning" style="margin-bottom:0">
-          <span><span class="material-symbols-outlined" style="font-size:15px;vertical-align:middle;line-height:1;color:inherit;flex-shrink:0">warning</span></span>
-          <span>Database peserta kosong. Tambah nama peserta dulu di Beranda.</span>
+        <div class="alert alert-warning">
+          <span class="material-symbols-outlined">warning</span>
+          <span>Database peserta kosong. Tambah nama peserta dulu di menu Siswa.</span>
         </div>
       ` : `
         <div class="form-group">
           <label for="pesertaSelect">Nama Peserta <span class="req">*</span></label>
-          <select id="pesertaSelect" onchange="onPesertaSelectChange()">
+          <select id="pesertaSelect">
             <option value="">-- Pilih nama peserta --</option>
             ${['MTs Putra','MTs Putri','MA'].map(t => {
-              const list = DB.peserta.filter(p => p.tingkatan === t);
+              const terpilih = p => data.pesertaId === p.id || data.namaLengkap === p.nama;
+              const list = DB.peserta.filter(p => p.tingkatan === t && (terpilih(p) || !DB.siswa.some(s => s.pesertaId === p.id)));
               if (list.length === 0) return '';
               return `<optgroup label="${t}">${list.map(p =>
-                `<option value="${esc(p.id)}" data-nama="${esc(p.nama)}" data-tingkatan="${esc(p.tingkatan)}" ${data.pesertaId===p.id||data.namaLengkap===p.nama?'selected':''}>${esc(p.nama)}</option>`
+                `<option value="${esc(p.id)}" data-nama="${esc(p.nama)}" data-tingkatan="${esc(p.tingkatan)}" ${terpilih(p)?'selected':''}>${esc(p.nama)}</option>`
               ).join('')}</optgroup>`;
             }).join('')}
           </select>
-        </div>
-        <div class="grid-2">
-          <div class="form-group">
-            <label>Tingkatan</label>
-            <div id="infoTingkatan" style="padding:10px 12px;background:var(--bg-input);border:1.5px solid var(--border);border-radius:var(--radius-sm);font-size:14px;color:var(--text-muted)">
-              ${data.tingkatan || '— otomatis —'}
-            </div>
-          </div>
-          <div class="form-group">
-            <label>Jenis Test <span class="req">*</span></label>
-            <div class="radio-group" style="flex-direction:column;gap:6px">
-              ${['Online','Offline'].map(j => `
-                <div class="radio-btn">
-                  <input type="radio" name="jenisTest" id="jt_${j}" value="${j}" ${data.jenisTest===j?'checked':''}>
-                  <label for="jt_${j}" style="border-radius:var(--radius-sm)">${j==='Online'?'<span class="material-symbols-outlined" style="font-size:13px;vertical-align:middle;line-height:1">laptop</span> Online':'<span class="material-symbols-outlined" style="font-size:13px;vertical-align:middle;line-height:1">edit_note</span> Offline'}</label>
-                </div>
-              `).join('')}
-            </div>
-          </div>
+          ${isEdit ? '' : '<p class="text-small text-muted mt-2">Hanya menampilkan peserta yang belum diwawancarai.</p>'}
         </div>
       `}
+      ${pilihan('Jenis Test', 'jenisTest', ['Online','Offline'], data.jenisTest || _jenisTestTerakhir)}
     </div>
 
-    <!-- BIODATA TAMBAHAN -->
     <div class="card">
-      <div class="card-title"><span class="material-symbols-outlined" style="font-size:15px;vertical-align:middle;line-height:1">badge</span> Biodata Tambahan</div>
-
-      <div class="grid-2">
-        <div class="form-group">
-          <label for="umur">Umur <span class="req">*</span></label>
-          <input type="number" id="umur" placeholder="Tahun" min="10" max="25" value="${data.umur||''}">
-        </div>
-        <div class="form-group">
-          <label for="tanggalLahir">Tgl Lahir <span class="hint">(opsional)</span></label>
-          <input type="date" id="tanggalLahir" value="${data.tanggalLahir||''}">
-        </div>
-      </div>
-
-      <div class="form-group">
-        <label for="asalSekolah">Asal Sekolah <span class="req">*</span></label>
-        <input type="text" id="asalSekolah" placeholder="Nama sekolah asal" value="${data.asalSekolah||''}">
-      </div>
+      <div class="card-title">Al-Qur'an</div>
+      ${pilihan("Kemampuan Membaca Al-Qur'an", 'bacaQuran', ['Belum Bisa','Bisa (Tidak Lancar)','Lancar','Sangat Lancar'], data.bacaQuran)}
+      ${pilihan("Kemampuan Menghafal Al-Qur'an", 'hafalan', ['Belum Ada','Juz Amma','1-5 Juz','6-10 Juz','> 10 Juz'], data.hafalan)}
     </div>
 
-    <!-- WAWANCARA -->
     <div class="card">
-      <div class="card-title"><span class="material-symbols-outlined" style="font-size:15px;vertical-align:middle;line-height:1">mic</span> Wawancara Siswa</div>
-
+      <div class="card-title">Hobi &amp; Cita-cita</div>
       <div class="form-group">
-        <label>Kemampuan Membaca Al-Qur'an <span class="req">*</span></label>
-        <div class="radio-group">
-          ${['Belum Bisa','Bisa (Tidak Lancar)','Lancar','Sangat Lancar'].map(v => `
-            <div class="radio-btn">
-              <input type="radio" name="bacaQuran" id="bq_${v.replace(/[^a-z]/gi,'_')}" value="${v}" ${data.bacaQuran===v?'checked':''}>
-              <label for="bq_${v.replace(/[^a-z]/gi,'_')}">${v}</label>
-            </div>
-          `).join('')}
-        </div>
+        <label for="hobi">Hobi <span class="req">*</span></label>
+        <input type="text" id="hobi" value="${esc(data.hobi)}">
       </div>
-
       <div class="form-group">
-        <label>Hafalan Al-Qur'an</label>
-        <div class="radio-group">
-          ${['Belum Ada','Juz Amma','1-5 Juz','6-10 Juz','> 10 Juz'].map(v => `
-            <div class="radio-btn">
-              <input type="radio" name="hafalan" id="hf_${v.replace(/[^a-z0-9]/gi,'_')}" value="${v}" ${data.hafalan===v?'checked':''}>
-              <label for="hf_${v.replace(/[^a-z0-9]/gi,'_')}">${v}</label>
-            </div>
-          `).join('')}
-        </div>
-      </div>
-
-      <div class="form-group">
-        <label>Detail Hafalan <span class="hint">(opsional)</span></label>
-        <input type="text" id="detailHafalan" placeholder="Contoh: Surah Al-Baqarah 1-50" value="${data.detailHafalan||''}">
-      </div>
-
-      <div class="form-group">
-        <label>Yang Mengarahkan Masuk Ponpes <span class="req">*</span></label>
-        <div class="radio-group">
-          ${['Orang Tua/Wali','Guru/Ustadz','Teman/Keluarga','Keinginan Sendiri','Lainnya'].map(v => `
-            <div class="radio-btn">
-              <input type="radio" name="pengarah" id="pa_${v.replace(/[^a-z]/gi,'_')}" value="${v}" ${data.pengarah===v?'checked':''}>
-              <label for="pa_${v.replace(/[^a-z]/gi,'_')}">${v}</label>
-            </div>
-          `).join('')}
-        </div>
-      </div>
-
-      <div class="form-group">
-        <label>Keterangan Pengarah <span class="hint">(jika Lainnya)</span></label>
-        <input type="text" id="pengarahLain" placeholder="Sebutkan..." value="${data.pengarahLain||''}">
-      </div>
-
-      <div class="form-group">
-        <label>Kesiapan Mengikuti Kegiatan Pondok <span class="req">*</span></label>
-        <div class="radio-group">
-          ${['Sangat Siap','Siap','Ragu-ragu','Tidak Siap'].map(v => `
-            <div class="radio-btn">
-              <input type="radio" name="kesiapan" id="ks_${v.replace(/[^a-z]/gi,'_')}" value="${v}" ${data.kesiapan===v?'checked':''}>
-              <label for="ks_${v.replace(/[^a-z]/gi,'_')}">${v}</label>
-            </div>
-          `).join('')}
-        </div>
-      </div>
-
-      <div class="form-group">
-        <label>Catatan Wawancara <span class="hint">(opsional)</span></label>
-        <textarea id="catatanWawancara" placeholder="Catatan tambahan dari petugas wawancara...">${data.catatanWawancara||''}</textarea>
+        <label for="citaCita">Cita-cita <span class="req">*</span></label>
+        <input type="text" id="citaCita" value="${esc(data.citaCita)}">
       </div>
     </div>
 
-    <!-- FOTO -->
     <div class="card">
-      <div class="card-title"><span class="material-symbols-outlined" style="font-size:15px;vertical-align:middle;line-height:1">photo_camera</span> Foto Peserta</div>
-      <img id="previewFoto" class="photo-preview" src="${data.foto||''}" style="${data.foto?'display:block':''}">
-      <div class="photo-area" id="photoArea" ${data.foto?'style="display:none"':''}>
-        <div class="photo-icon"><span class="material-symbols-outlined" style="font-size:40px;vertical-align:middle;line-height:1;color:#6c7b6d">add_a_photo</span></div>
-        <p>Ketuk untuk pilih atau ambil foto</p>
-      </div>
-      <input type="file" id="fotoInput" accept="image/*" capture="environment" style="display:none" onchange="handleFoto(event)">
-      <div class="photo-btns mt-2">
-        <button class="btn btn-outline btn-sm" onclick="document.getElementById('fotoInput').click()"><span class="material-symbols-outlined" style="font-size:14px;vertical-align:middle;line-height:1">upload</span> Upload / Kamera</button>
-        ${data.foto ? `<button class="btn btn-outline btn-sm" onclick="clearFoto()"><span class="material-symbols-outlined" style="font-size:14px;vertical-align:middle;line-height:1">delete</span> Hapus Foto</button>` : ''}
-      </div>
+      <div class="card-title">Kesehatan</div>
+      ${pertanyaanKesehatan('', [data.kesehatan, data.alergi, data.trauma])}
     </div>
 
-    <!-- PENILAIAN & KEPUTUSAN -->
     <div class="card">
-      <div class="card-title"><span class="material-symbols-outlined" style="font-size:15px;vertical-align:middle;line-height:1">grading</span> Hasil Penilaian & Keputusan</div>
-
+      <div class="card-title">Hasil</div>
+      ${pilihan('Penempatan Halaqah', 'halaqah', [['1','Halaqah 1'],['2','Halaqah 2'],['3','Halaqah 3'],['Belum Ditentukan','Belum Ditentukan']], data.halaqah || 'Belum Ditentukan')}
+      ${pilihan('Keputusan Penerimaan', 'keputusan', ['Diterima','Diterima Bersyarat','Ditolak','Menunggu'], data.keputusan || 'Menunggu')}
       <div class="form-group">
-        <label>Penempatan Halaqah <span class="req">*</span></label>
-        <div class="radio-group">
-          ${['Halaqah 1','Halaqah 2','Halaqah 3','Belum Ditentukan'].map(v => `
-            <div class="radio-btn">
-              <input type="radio" name="halaqah" id="hl_${v.replace(' ','_')}" value="${v.replace('Halaqah ','')}" ${data.halaqah===v.replace('Halaqah ','') || (v==='Belum Ditentukan'&&!data.halaqah)?'checked':''}>
-              <label for="hl_${v.replace(' ','_')}">${v}</label>
-            </div>
-          `).join('')}
-        </div>
-      </div>
-
-      <div class="form-group">
-        <label>Keputusan Penerimaan</label>
-        <div class="radio-group">
-          ${['Diterima','Diterima Bersyarat','Ditolak','Menunggu'].map(v => `
-            <div class="radio-btn">
-              <input type="radio" name="keputusan" id="kp_${v.replace(' ','_')}" value="${v}" ${data.keputusan===v||(!data.keputusan&&v==='Menunggu')?'checked':''}>
-              <label for="kp_${v.replace(' ','_')}">${v}</label>
-            </div>
-          `).join('')}
-        </div>
-      </div>
-
-      <div class="form-group">
-        <label for="namaPetugas">Nama Petugas Wawancara</label>
-        <input type="text" id="namaPetugas" placeholder="Nama petugas" value="${data.namaPetugas||''}">
-      </div>
-
-      <div class="form-group">
-        <label for="tanggalWawancara">Tanggal Wawancara</label>
-        <input type="date" id="tanggalWawancara" value="${data.tanggalWawancara||new Date().toISOString().split('T')[0]}">
+        <label for="catatanWawancara">Catatan <span class="hint">(opsional)</span></label>
+        <textarea id="catatanWawancara">${esc(data.catatanWawancara)}</textarea>
       </div>
     </div>
 
-    <!-- ACTION BUTTONS -->
-    <div style="display:flex; flex-direction:column; gap:10px; margin-top:4px">
-      <button class="btn btn-primary btn-full" onclick="saveSiswa()">
-        <span class="material-symbols-outlined" style="font-size:15px;vertical-align:middle;line-height:1">save</span> ${isEdit ? 'Simpan Perubahan' : 'Simpan Data Siswa'}
-      </button>
-      <button class="btn btn-outline btn-full" onclick="_editSiswaId=null; showPage(isAdmin() ? 'siswa' : 'home')">Batal</button>
-    </div>
+    ${tombolForm('saveSiswa()', "_editSiswaId=null; showPage(isAdmin() ? 'siswa' : 'home')")}
   `;
-
-  // Attach photo area click
-  document.getElementById('photoArea').addEventListener('click', () => {
-    document.getElementById('fotoInput').click();
-  });
-}
-
-function onPesertaSelectChange() {
-  const sel = document.getElementById('pesertaSelect');
-  const opt = sel.options[sel.selectedIndex];
-  if (!opt || !opt.value) return;
-  const nama = opt.getAttribute('data-nama') || '';
-  const tingkatan = opt.getAttribute('data-tingkatan') || '';
-  const infoEl = document.getElementById('infoTingkatan');
-  if (infoEl) {
-    infoEl.textContent = tingkatan;
-    infoEl.style.color = 'var(--text)';
-    infoEl.style.fontWeight = '600';
-  }
-}
-
-function handleFoto(e) {
-  const file = e.target.files[0];
-  if (!file) return;
-  const reader = new FileReader();
-  reader.onload = (ev) => {
-    const preview = document.getElementById('previewFoto');
-    preview.src = ev.target.result;
-    preview.style.display = 'block';
-    document.getElementById('photoArea').style.display = 'none';
-  };
-  reader.readAsDataURL(file);
-}
-
-function clearFoto() {
-  document.getElementById('previewFoto').style.display = 'none';
-  document.getElementById('previewFoto').src = '';
-  document.getElementById('photoArea').style.display = 'block';
-  document.getElementById('fotoInput').value = '';
 }
 
 function getRadioVal(name) {
   const el = document.querySelector(`input[name="${name}"]:checked`);
   return el ? el.value : '';
-}
-
-async function uploadFotoToStorage(base64DataUrl, prefix) {
-  if (!base64DataUrl || !base64DataUrl.startsWith('data:')) return base64DataUrl;
-  const [meta, b64] = base64DataUrl.split(',');
-  const mime = meta.match(/:(.*?);/)[1];
-  const ext = mime.split('/')[1] || 'jpg';
-  const byteStr = atob(b64);
-  const arr = new Uint8Array(byteStr.length);
-  for (let i = 0; i < byteStr.length; i++) arr[i] = byteStr.charCodeAt(i);
-  const blob = new Blob([arr], { type: mime });
-  const timestamp = Date.now();
-  const rand = Math.random().toString(36).substr(2, 6);
-  const path = `${prefix}/${timestamp}_${rand}.${ext}`;
-  const { error } = await supabaseClient.storage.from('spmb-foto').upload(path, blob, { upsert: true });
-  if (error) throw error;
-  const { data } = supabaseClient.storage.from('spmb-foto').getPublicUrl(path);
-  return data.publicUrl;
 }
 
 async function saveSiswa() {
@@ -2210,54 +2103,58 @@ async function saveSiswa() {
   const namaLengkap = opt && opt.value ? (opt.getAttribute('data-nama') || '') : (DB.siswa.find(s=>s.id===_editSiswaId)||{}).namaLengkap || '';
   const tingkatan   = opt && opt.value ? (opt.getAttribute('data-tingkatan') || '') : (DB.siswa.find(s=>s.id===_editSiswaId)||{}).tingkatan || '';
 
-  const umur = document.getElementById('umur').value.trim();
-  const asalSekolah = document.getElementById('asalSekolah').value.trim();
   const jenisTest = getRadioVal('jenisTest');
   const bacaQuran = getRadioVal('bacaQuran');
-  const pengarah = getRadioVal('pengarah');
-  const kesiapan = getRadioVal('kesiapan');
+  const hafalan = getRadioVal('hafalan');
+  const hobi = document.getElementById('hobi').value.trim();
+  const citaCita = document.getElementById('citaCita').value.trim();
+  const kesehatan = nilaiAda('kesehatan');
+  const alergi = nilaiAda('alergi');
+  const trauma = nilaiAda('trauma');
 
-  if (!pesertaId && !namaLengkap) { showToast('⚠️ Pilih nama peserta terlebih dahulu'); return; }
-  if (!namaLengkap) { showToast('⚠️ Pilih nama peserta terlebih dahulu'); return; }
-  if (!tingkatan) { showToast('⚠️ Tingkatan tidak valid, pilih peserta kembali'); return; }
-  if (!umur) { showToast('⚠️ Umur wajib diisi'); return; }
-  if (!asalSekolah) { showToast('⚠️ Asal sekolah wajib diisi'); return; }
-  if (!jenisTest) { showToast('⚠️ Jenis test wajib dipilih'); return; }
-  if (!bacaQuran) { showToast('⚠️ Kemampuan baca Qur\'an wajib dipilih'); return; }
-  if (!pengarah) { showToast('⚠️ Yang mengarahkan wajib dipilih'); return; }
-  if (!kesiapan) { showToast('⚠️ Kesiapan wajib dipilih'); return; }
+  if (adaYangKosong([
+    [namaLengkap, 'Pilih nama peserta terlebih dahulu'],
+    [tingkatan, 'Tingkatan tidak valid, pilih peserta kembali'],
+    [jenisTest, 'Jenis test wajib dipilih'],
+    [bacaQuran, "Kemampuan membaca Al-Qur'an wajib dipilih"],
+    [hafalan, "Kemampuan menghafal Al-Qur'an wajib dipilih"],
+    [hobi, 'Hobi wajib diisi'],
+    [citaCita, 'Cita-cita wajib diisi'],
+    [kesehatan, 'Riwayat penyakit wajib dipilih; bila ada, tulis rinciannya'],
+    [alergi, 'Alergi wajib dipilih; bila ada, tulis rinciannya'],
+    [trauma, 'Trauma wajib dipilih; bila ada, tulis rinciannya'],
+  ])) return;
 
   // Cek duplikat — jangan wawancara 1 siswa 2x (kecuali mode edit)
   if (!_editSiswaId) {
     const dup = DB.siswa.find(s => s.pesertaId === pesertaId && pesertaId);
-    if (dup) { showToast(`⚠️ ${namaLengkap} sudah punya data wawancara!`); return; }
+    if (dup) { showToast(`${namaLengkap} sudah punya data wawancara!`); return; }
   }
 
-  const foto = document.getElementById('previewFoto').src;
   const halaqahRaw = getRadioVal('halaqah');
+  // Jawaban dari form versi lama (umur, asal sekolah, dll.) ikut dipertahankan
+  const lama = DB.siswa.find(s => s.id === _editSiswaId) || {};
 
   const obj = {
+    ...lama,
     id: _editSiswaId || (usingSupabase() ? pesertaId : genId()),
     pesertaId: pesertaId || '',
     namaLengkap,
     tingkatan,
-    umur,
-    tanggalLahir: document.getElementById('tanggalLahir').value,
-    asalSekolah,
     jenisTest,
     bacaQuran,
-    hafalan: getRadioVal('hafalan'),
-    detailHafalan: document.getElementById('detailHafalan').value,
-    pengarah,
-    pengarahLain: document.getElementById('pengarahLain').value,
-    kesiapan,
+    hafalan,
+    hobi,
+    citaCita,
+    kesehatan,
+    alergi,
+    trauma,
     catatanWawancara: document.getElementById('catatanWawancara').value,
-    foto: '',
     halaqah: halaqahRaw === 'Belum Ditentukan' ? '' : halaqahRaw,
     keputusan: getRadioVal('keputusan'),
-    namaPetugas: document.getElementById('namaPetugas').value,
-    tanggalWawancara: document.getElementById('tanggalWawancara').value,
-    createdAt: _editSiswaId ? (DB.siswa.find(s=>s.id===_editSiswaId)||{}).createdAt : new Date().toISOString(),
+    namaPetugas: lama.namaPetugas || currentUser?.email || '',
+    tanggalWawancara: lama.tanggalWawancara || hariIni(),
+    createdAt: lama.createdAt || new Date().toISOString(),
     updatedAt: new Date().toISOString()
   };
 
@@ -2274,8 +2171,9 @@ async function saveSiswa() {
     return;
   }
   DB.siswa = list;
+  if (!_editSiswaId) _jenisTestTerakhir = jenisTest;
   _editSiswaId = null;
-  showToast(`✅ Data wawancara ${namaLengkap} disimpan!`);
+  showToast(`Data wawancara ${namaLengkap} disimpan!`);
   showPage(isAdmin() ? 'siswa' : 'home');
 }
 
@@ -2323,7 +2221,7 @@ function renderOrtuList() {
     <div id="ortu-list">
       ${filtered.length === 0 ? `
         <div class="empty-state">
-          <div class="empty-icon"><span class="material-symbols-outlined" style="font-size:48px;vertical-align:middle;line-height:1;color:#bbcbbb">family_restroom</span></div>
+          <div class="empty-icon"><span class="material-symbols-outlined" style="font-size:48px;vertical-align:middle;line-height:1">family_restroom</span></div>
           <p>Belum ada data wawancara ortu/wali.</p>
           <p class="text-small text-muted mt-2">Tambah wawancara dari halaman Beranda.</p>
         </div>
@@ -2332,7 +2230,7 @@ function renderOrtuList() {
         return `
           <div class="peserta-item">
             <div class="peserta-avatar">
-              ${o.foto ? `<img src="${o.foto}" alt="foto">` : '<span class="material-symbols-outlined" style="font-size:22px;vertical-align:middle;line-height:1;color:#6c7b6d">family_restroom</span>'}
+              <span class="material-symbols-outlined" style="font-size:22px;vertical-align:middle;line-height:1">family_restroom</span>
             </div>
             <div class="peserta-info">
               <div class="peserta-name">${esc(o.namaOrtu || '—')}</div>
@@ -2348,9 +2246,9 @@ function renderOrtuList() {
             </div>
             <div class="peserta-actions">
               ${isAdmin() ? `
-                <button class="btn-icon" onclick="printOrtu('${o.id}')" title="Print/PDF"><span class="material-symbols-outlined" style="font-size:15px;vertical-align:middle;line-height:1">print</span></button>
-                <button class="btn-icon" onclick="editOrtu('${o.id}')" title="Edit"><span class="material-symbols-outlined" style="font-size:15px;vertical-align:middle;line-height:1">edit</span></button>
-                <button class="btn-icon danger" onclick="deleteOrtu('${o.id}')" title="Hapus"><span class="material-symbols-outlined" style="font-size:15px;vertical-align:middle;line-height:1">delete</span></button>
+                <button class="btn-icon" onclick="printOrtu('${o.id}')" title="Print/PDF" aria-label="Print/PDF"><span class="material-symbols-outlined" style="font-size:15px;vertical-align:middle;line-height:1">print</span></button>
+                <button class="btn-icon" onclick="editOrtu('${o.id}')" title="Edit" aria-label="Edit"><span class="material-symbols-outlined" style="font-size:15px;vertical-align:middle;line-height:1">edit</span></button>
+                <button class="btn-icon danger" onclick="deleteOrtu('${o.id}')" title="Hapus" aria-label="Hapus"><span class="material-symbols-outlined" style="font-size:15px;vertical-align:middle;line-height:1">delete</span></button>
               ` : ''}
             </div>
           </div>
@@ -2385,7 +2283,7 @@ function deleteOrtu(id) {
       return;
     }
     DB.ortu = DB.ortu.filter(o => o.id !== id);
-    showToast('✅ Data ortu/wali dihapus');
+    showToast('Data ortu/wali dihapus');
     renderOrtuList();
   });
 }
@@ -2403,52 +2301,31 @@ function editOrtu(id) {
 function renderOrtuForm() {
   const isEdit = !!_editOrtuId;
   const data = isEdit ? DB.ortu.find(o => o.id === _editOrtuId) || {} : {};
-  const siswaBelumPunya = DB.siswa.filter(s => {
-    // Show all if editing, otherwise filter those without ortu (but still show all for flexibility)
-    return true;
-  });
-
-  const sppOptions = [
-    { value: '800000', label: 'Rp 800.000/bulan' },
-    { value: '900000', label: 'Rp 900.000/bulan' },
-    { value: '1000000', label: 'Rp 1.000.000/bulan' },
-  ];
+  const pangkal = isEdit ? pangkalOrtu(data) : BIAYA.pangkal;
+  const sisaPangkal = pangkal - BIAYA.uangMuka;
 
   document.getElementById('main-content').innerHTML = `
     <div class="page-header">
       <div class="flex-row">
         <button class="btn btn-outline btn-sm" onclick="_editOrtuId=null; showPage(isAdmin() ? 'ortu' : 'home')"><span class="material-symbols-outlined" style="font-size:14px;vertical-align:middle;line-height:1">arrow_back</span> Kembali</button>
         <div>
-          <h2>${isEdit ? '✏️ Edit' : '<span class="material-symbols-outlined" style="font-size:20px;vertical-align:middle;line-height:1">add_circle</span>'} Wawancara Ortu/Wali</h2>
+          <h2>${isEdit ? 'Edit' : '<span class="material-symbols-outlined" style="font-size:20px;vertical-align:middle;line-height:1">add_circle</span>'} Wawancara Ortu/Wali</h2>
         </div>
       </div>
     </div>
 
-    <p class="required-note"><span>*</span> Wajib diisi</p>
+    <p class="required-note"><span>*</span> Wajib diisi · Tanggal wawancara otomatis: <strong>${formatTanggal(data.tanggalWawancara || hariIni())}</strong></p>
 
-    <!-- ISIAN UMUM -->
     <div class="card">
-      <div class="card-title"><span class="material-symbols-outlined" style="font-size:15px;vertical-align:middle;line-height:1">info</span> Informasi Umum</div>
-
-      <div class="form-group">
-        <label>Jenis Test <span class="req">*</span></label>
-        <div class="radio-group">
-          ${['Online','Offline'].map(j => `
-            <div class="radio-btn">
-              <input type="radio" name="jenisTestOrtu" id="jto_${j}" value="${j}" ${data.jenisTest===j?'checked':''}>
-              <label for="jto_${j}">${j === 'Online' ? '<span class="material-symbols-outlined" style="font-size:13px;vertical-align:middle;line-height:1">laptop</span> Online' : '<span class="material-symbols-outlined" style="font-size:13px;vertical-align:middle;line-height:1">edit_note</span> Offline'}</label>
-            </div>
-          `).join('')}
-        </div>
-      </div>
+      <div class="card-title">Siswa &amp; Wali</div>
 
       <div class="form-group">
         <label for="siswaSelect">Wali dari Siswa <span class="req">*</span></label>
         ${DB.peserta.length > 0 ? `
           <select id="siswaSelect" onchange="onSiswaSelectChange()">
             <option value="">-- Pilih Nama Siswa --</option>
-            <option value="__manual__" ${data.siswaId===null&&data.namaSiswaManual?'selected':''}>Input Manual (siswa belum terdaftar)</option>
-            ${DB.peserta.map(p => `
+            ${usingSupabase() ? '' : `<option value="__manual__" ${data.siswaId===null&&data.namaSiswaManual?'selected':''}>Input Manual (siswa belum terdaftar)</option>`}
+            ${DB.peserta.filter(p => data.siswaId === p.id || !DB.ortu.some(o => o.siswaId === p.id)).map(p => `
               <option value="${esc(p.id)}" ${data.siswaId===p.id||data.pesertaId===p.id?'selected':''}>${esc(p.nama)} — ${esc(p.tingkatan)}</option>
             `).join('')}
           </select>
@@ -2460,7 +2337,7 @@ function renderOrtuForm() {
         `}
       </div>
 
-      <div id="manualSiswaArea" style="${(data.siswaId===null&&data.namaSiswaManual)||DB.peserta.length===0?'':'display:none'}">
+      <div id="manualSiswaArea" style="${(data.siswaId===null&&data.namaSiswaManual)||(DB.peserta.length===0&&!usingSupabase())?'':'display:none'}">
         <div class="form-group">
           <label for="namaSiswaManual">Nama Siswa (Manual) <span class="req">*</span></label>
           <input type="text" id="namaSiswaManual" placeholder="Nama lengkap siswa" value="${data.namaSiswaManual||''}">
@@ -2473,17 +2350,11 @@ function renderOrtuForm() {
           </select>
         </div>
       </div>
-    </div>
-
-    <!-- DATA ORTU -->
-    <div class="card">
-      <div class="card-title"><span class="material-symbols-outlined" style="font-size:15px;vertical-align:middle;line-height:1">family_restroom</span> Data Orang Tua / Wali</div>
 
       <div class="form-group">
         <label for="namaOrtu">Nama Orang Tua / Wali <span class="req">*</span></label>
-        <input type="text" id="namaOrtu" placeholder="Nama lengkap ortu/wali" value="${data.namaOrtu||''}">
+        <input type="text" id="namaOrtu" value="${esc(data.namaOrtu)}">
       </div>
-
       <div class="form-group">
         <label for="hubunganOrtu">Hubungan dengan Siswa <span class="req">*</span></label>
         <select id="hubunganOrtu">
@@ -2493,223 +2364,61 @@ function renderOrtuForm() {
           `).join('')}
         </select>
       </div>
-
       <div class="form-group">
         <label for="noHpOrtu">No. HP / WA <span class="hint">(opsional)</span></label>
-        <input type="text" id="noHpOrtu" placeholder="08xxxxxxxxxx" value="${data.noHpOrtu||''}">
+        <input type="text" id="noHpOrtu" inputmode="tel" value="${esc(data.noHpOrtu)}">
       </div>
-
-      <div class="form-group">
-        <label for="alamatOrtu">Alamat <span class="hint">(opsional)</span></label>
-        <textarea id="alamatOrtu" placeholder="Alamat lengkap">${data.alamatOrtu||''}</textarea>
-      </div>
+      ${pilihan('Jenis Test', 'jenisTestOrtu', ['Online','Offline'], data.jenisTest || _jenisTestTerakhir)}
     </div>
 
-    <!-- WAWANCARA PENDIDIKAN -->
     <div class="card">
-      <div class="card-title"><span class="material-symbols-outlined" style="font-size:15px;vertical-align:middle;line-height:1">school</span> Wawancara Sistem Pendidikan</div>
-
-      <div class="form-group">
-        <label>Mengetahui Ponpes Dari <span class="req">*</span></label>
-        <div class="radio-group">
-          ${['Media Sosial','Teman/Keluarga','Brosur/Pamflet','Alumni','Guru/Ustadz','Lainnya'].map(v => `
-            <div class="radio-btn">
-              <input type="radio" name="sumberInfo" id="si_${v.replace(/[^a-z]/gi,'_')}" value="${v}" ${data.sumberInfo===v?'checked':''}>
-              <label for="si_${v.replace(/[^a-z]/gi,'_')}">${v}</label>
-            </div>
-          `).join('')}
-        </div>
-      </div>
-
-      <div class="form-group">
-        <label for="sumberInfoLain">Keterangan <span class="hint">(jika Lainnya)</span></label>
-        <input type="text" id="sumberInfoLain" placeholder="Sebutkan..." value="${data.sumberInfoLain||''}">
-      </div>
-
-      <div class="form-group">
-        <label>Yang Mengarahkan Anak Masuk Ponpes <span class="req">*</span></label>
-        <div class="radio-group">
-          ${['Orang Tua Sendiri','Guru/Ustadz','Keinginan Anak','Keluarga','Lainnya'].map(v => `
-            <div class="radio-btn">
-              <input type="radio" name="pengarahOrtu" id="po_${v.replace(/[^a-z]/gi,'_')}" value="${v}" ${data.pengarahOrtu===v?'checked':''}>
-              <label for="po_${v.replace(/[^a-z]/gi,'_')}">${v}</label>
-            </div>
-          `).join('')}
-        </div>
-      </div>
-
-      <div class="form-group">
-        <label>Siap dengan Keputusan Terkait Pendidikan Ponpes? <span class="req">*</span></label>
-        <div class="radio-group">
-          ${['Siap Sepenuhnya','Siap dengan Catatan','Perlu Diskusi Lebih Lanjut'].map(v => `
-            <div class="radio-btn">
-              <input type="radio" name="siapKeputusan" id="sk_${v.replace(/[^a-z]/gi,'_')}" value="${v}" ${data.siapKeputusan===v?'checked':''}>
-              <label for="sk_${v.replace(/[^a-z]/gi,'_')}">${v}</label>
-            </div>
-          `).join('')}
-        </div>
-      </div>
-
-      <div class="form-group">
-        <label>Siap Bekerjasama dalam Sanksi dan Reward? <span class="req">*</span></label>
-        <div class="radio-group">
-          ${['Ya, Sangat Siap','Ya, dengan Syarat Tertentu','Perlu Penjelasan Lebih'].map(v => `
-            <div class="radio-btn">
-              <input type="radio" name="kerjasamaSanksi" id="ks2_${v.replace(/[^a-z]/gi,'_')}" value="${v}" ${data.kerjasamaSanksi===v?'checked':''}>
-              <label for="ks2_${v.replace(/[^a-z]/gi,'_')}">${v}</label>
-            </div>
-          `).join('')}
-        </div>
-      </div>
-
-      <div class="form-group">
-        <label for="catatanPendidikan">Catatan Wawancara Pendidikan <span class="hint">(opsional)</span></label>
-        <textarea id="catatanPendidikan" placeholder="Catatan tambahan...">${data.catatanPendidikan||''}</textarea>
-      </div>
+      <div class="card-title">Kesehatan Anak</div>
+      ${pertanyaanKesehatan('Anak', [data.kesehatanAnak, data.alergiAnak, data.traumaAnak])}
     </div>
 
-    <!-- WAWANCARA PEMBIAYAAN -->
     <div class="card">
-      <div class="card-title"><span class="material-symbols-outlined" style="font-size:15px;vertical-align:middle;line-height:1">payments</span> Wawancara Administrasi Pembiayaan</div>
-
-      <div class="alert alert-info">
-        <span><span class="material-symbols-outlined" style="font-size:15px;vertical-align:middle;line-height:1;color:inherit;flex-shrink:0">info</span></span>
-        <span>Informasikan rincian biaya kepada orang tua/wali sebelum mengisi bagian ini.</span>
-      </div>
-
-      <div class="form-group">
-        <label>Uang Pendaftaran</label>
-        <div style="padding:10px 12px; background:var(--bg-input); border-radius:var(--radius-sm); border:1.5px solid var(--border)">
-          <strong>Rp 150.000</strong> <span class="text-muted text-small">(tetap, tidak dapat diangsur)</span>
-        </div>
-      </div>
-
-      <div class="form-group">
-        <label>Uang Pangkal</label>
-        <div style="padding:10px 12px; background:var(--bg-input); border-radius:var(--radius-sm); border:1.5px solid var(--border)">
-          <strong>Rp 5.000.000</strong>
-          <div class="text-small text-muted mt-2">· Angsuran 1: <strong>Rp 3.000.000</strong></div>
-          <div class="text-small text-muted">· Angsuran 2: <strong>Rp 2.000.000</strong> (batas: akhir semester 1 kelas 7)</div>
-        </div>
-      </div>
-
-      <div class="form-group">
-        <label>Pilihan Pembayaran Pangkal <span class="req">*</span></label>
-        <div class="radio-group">
-          ${[
-            {v:'Lunas', l:'Lunas (Rp 5.000.000)'},
-            {v:'Angsur', l:'Diangsur (Rp 3jt + Rp 2jt)'}
-          ].map(opt => `
-            <div class="radio-btn">
-              <input type="radio" name="pembayaranPangkal" id="pp_${opt.v}" value="${opt.v}" ${data.pembayaranPangkal===opt.v?'checked':''}>
-              <label for="pp_${opt.v}">${opt.l}</label>
-            </div>
-          `).join('')}
-        </div>
-      </div>
-
-      <div class="form-group">
-        <label>Pilihan SPP per Bulan <span class="req">*</span></label>
-        <div class="radio-group">
-          ${sppOptions.map(opt => `
-            <div class="radio-btn">
-              <input type="radio" name="spp" id="spp_${opt.value}" value="${opt.value}" ${data.spp===opt.value?'checked':''}>
-              <label for="spp_${opt.value}">${opt.label}</label>
-            </div>
-          `).join('')}
-        </div>
-      </div>
-
-      <div class="form-group">
-        <label for="catatanPembiayaan">Catatan Pembiayaan <span class="hint">(opsional)</span></label>
-        <textarea id="catatanPembiayaan" placeholder="Kesepakatan atau catatan khusus...">${data.catatanPembiayaan||''}</textarea>
-      </div>
+      <div class="card-title">Komitmen dengan Aturan</div>
+      ${pilihan('Siap mengikuti aturan pondok, termasuk sanksi dan reward?', 'kerjasamaSanksi', ['Ya, Sangat Siap','Ya, dengan Syarat Tertentu','Perlu Penjelasan Lebih'], data.kerjasamaSanksi)}
     </div>
 
-    <!-- FOTO -->
     <div class="card">
-      <div class="card-title"><span class="material-symbols-outlined" style="font-size:15px;vertical-align:middle;line-height:1">photo_camera</span> Foto Dokumentasi</div>
-      <img id="previewFotoOrtu" class="photo-preview" src="${data.foto||''}" style="${data.foto?'display:block':''}">
-      <div class="photo-area" id="photoAreaOrtu" ${data.foto?'style="display:none"':''}>
-        <div class="photo-icon"><span class="material-symbols-outlined" style="font-size:40px;vertical-align:middle;line-height:1;color:#6c7b6d">add_a_photo</span></div>
-        <p>Ketuk untuk pilih atau ambil foto</p>
-      </div>
-      <input type="file" id="fotoInputOrtu" accept="image/*" capture="environment" style="display:none" onchange="handleFotoOrtu(event)">
-      <div class="photo-btns mt-2">
-        <button class="btn btn-outline btn-sm" onclick="document.getElementById('fotoInputOrtu').click()"><span class="material-symbols-outlined" style="font-size:14px;vertical-align:middle;line-height:1">upload</span> Upload / Kamera</button>
-        ${data.foto ? `<button class="btn btn-outline btn-sm" onclick="clearFotoOrtu()"><span class="material-symbols-outlined" style="font-size:14px;vertical-align:middle;line-height:1">delete</span> Hapus Foto</button>` : ''}
-      </div>
+      <div class="card-title">Administrasi Pembayaran</div>
+      <dl class="biaya">
+        <div><dt>Pendaftaran</dt><dd>${formatRupiah(BIAYA.pendaftaran)}</dd></div>
+        <div><dt>Uang pangkal</dt><dd>${formatRupiah(pangkal)}</dd>
+          <small>Bisa diangsur selama satu semester awal, dengan uang muka ${formatRupiah(BIAYA.uangMuka)} sebelum ${formatTanggal(BIAYA.batasUangMuka)}.</small></div>
+        <div><dt>Buku &amp; perlengkapan semester 1 kelas 7</dt><dd>Nominal menyusul</dd></div>
+      </dl>
+      ${pilihan('Pembayaran Uang Pangkal', 'pembayaranPangkal', [
+        ['Lunas', `Lunas ${formatRupiah(pangkal)}`],
+        ['Angsur', `Uang muka ${formatRupiah(BIAYA.uangMuka)}, sisa ${formatRupiah(sisaPangkal)} diangsur`],
+      ], data.pembayaranPangkal)}
+      ${pilihan('SPP per Bulan', 'spp', daftarSpp(data.spp ? [data] : []).map(n => [String(n), formatRupiah(n)]), data.spp)}
+      <p class="text-small text-muted" style="margin:-8px 0 18px">Semua pilihan SPP mendapat pelayanan yang sama.</p>
+      ${pilihan('Uang Buku & Perlengkapan', 'uangBuku', ['Bersedia','Perlu Diskusi'], data.uangBuku, false)}
     </div>
 
-    <!-- HASIL & KEPUTUSAN -->
     <div class="card">
-      <div class="card-title"><span class="material-symbols-outlined" style="font-size:15px;vertical-align:middle;line-height:1">task_alt</span> Lembar Persetujuan</div>
-
+      <div class="card-title">Hasil</div>
+      ${pilihan('Status Persetujuan', 'statusPersetujuan', ['Setuju','Setuju Bersyarat','Menolak','Menunggu'], data.statusPersetujuan || 'Menunggu')}
       <div class="form-group">
-        <label for="namaPetugasOrtu">Nama Petugas Wawancara</label>
-        <input type="text" id="namaPetugasOrtu" placeholder="Nama petugas" value="${data.namaPetugas||''}">
-      </div>
-
-      <div class="form-group">
-        <label for="tanggalWawancaraOrtu">Tanggal Wawancara</label>
-        <input type="date" id="tanggalWawancaraOrtu" value="${data.tanggalWawancara||new Date().toISOString().split('T')[0]}">
-      </div>
-
-      <div class="form-group">
-        <label>Status Persetujuan</label>
-        <div class="radio-group">
-          ${['Setuju','Setuju Bersyarat','Menolak','Menunggu'].map(v => `
-            <div class="radio-btn">
-              <input type="radio" name="statusPersetujuan" id="sp_${v.replace(' ','_')}" value="${v}" ${data.statusPersetujuan===v||(!data.statusPersetujuan&&v==='Menunggu')?'checked':''}>
-              <label for="sp_${v.replace(' ','_')}">${v}</label>
-            </div>
-          `).join('')}
-        </div>
+        <label for="catatanPembiayaan">Catatan <span class="hint">(opsional)</span></label>
+        <textarea id="catatanPembiayaan">${esc(data.catatanPembiayaan)}</textarea>
       </div>
     </div>
 
-    <!-- ACTION BUTTONS -->
-    <div style="display:flex; flex-direction:column; gap:10px; margin-top:4px">
-      <button class="btn btn-primary btn-full" onclick="saveOrtu()">
-        <span class="material-symbols-outlined" style="font-size:15px;vertical-align:middle;line-height:1">save</span> ${isEdit ? 'Simpan Perubahan' : 'Simpan Data Ortu/Wali'}
-      </button>
-      <button class="btn btn-outline btn-full" onclick="_editOrtuId=null; showPage(isAdmin() ? 'ortu' : 'home')">Batal</button>
-    </div>
+    ${tombolForm('saveOrtu()', "_editOrtuId=null; showPage(isAdmin() ? 'ortu' : 'home')")}
   `;
-
-  document.getElementById('photoAreaOrtu').addEventListener('click', () => {
-    document.getElementById('fotoInputOrtu').click();
-  });
 }
 
 function onSiswaSelectChange() {
   const val = document.getElementById('siswaSelect').value;
   const manualArea = document.getElementById('manualSiswaArea');
-  if (val === '__manual__' || val === '') {
+  if (val === '__manual__') {
     manualArea.style.display = '';
   } else {
     manualArea.style.display = 'none';
   }
-}
-
-function handleFotoOrtu(e) {
-  const file = e.target.files[0];
-  if (!file) return;
-  const reader = new FileReader();
-  reader.onload = (ev) => {
-    const preview = document.getElementById('previewFotoOrtu');
-    preview.src = ev.target.result;
-    preview.style.display = 'block';
-    document.getElementById('photoAreaOrtu').style.display = 'none';
-  };
-  reader.readAsDataURL(file);
-}
-
-function clearFotoOrtu() {
-  document.getElementById('previewFotoOrtu').style.display = 'none';
-  document.getElementById('previewFotoOrtu').src = '';
-  document.getElementById('photoAreaOrtu').style.display = 'block';
-  document.getElementById('fotoInputOrtu').value = '';
 }
 
 async function saveOrtu() {
@@ -2717,22 +2426,25 @@ async function saveOrtu() {
   const namaOrtu = document.getElementById('namaOrtu').value.trim();
   const hubunganOrtu = document.getElementById('hubunganOrtu').value;
   const jenisTest = getRadioVal('jenisTestOrtu');
-  const sumberInfo = getRadioVal('sumberInfo');
-  const pengarahOrtu = getRadioVal('pengarahOrtu');
-  const siapKeputusan = getRadioVal('siapKeputusan');
+  const kesehatanAnak = nilaiAda('kesehatanAnak');
+  const alergiAnak = nilaiAda('alergiAnak');
+  const traumaAnak = nilaiAda('traumaAnak');
   const kerjasamaSanksi = getRadioVal('kerjasamaSanksi');
   const pembayaranPangkal = getRadioVal('pembayaranPangkal');
   const spp = getRadioVal('spp');
 
-  if (!jenisTest) { showToast('⚠️ Jenis test wajib dipilih'); return; }
-  if (!namaOrtu) { showToast('⚠️ Nama ortu/wali wajib diisi'); return; }
-  if (!hubunganOrtu) { showToast('⚠️ Hubungan wajib dipilih'); return; }
-  if (!sumberInfo) { showToast('⚠️ Sumber info ponpes wajib dipilih'); return; }
-  if (!pengarahOrtu) { showToast('⚠️ Yang mengarahkan wajib dipilih'); return; }
-  if (!siapKeputusan) { showToast('⚠️ Kesiapan keputusan wajib dipilih'); return; }
-  if (!kerjasamaSanksi) { showToast('⚠️ Kerjasama sanksi/reward wajib dipilih'); return; }
-  if (!pembayaranPangkal) { showToast('⚠️ Pilihan pembayaran pangkal wajib dipilih'); return; }
-  if (!spp) { showToast('⚠️ Pilihan SPP wajib dipilih'); return; }
+  if (adaYangKosong([
+    [siswaSelect, 'Pilih nama siswa terlebih dahulu'],
+    [namaOrtu, 'Nama ortu/wali wajib diisi'],
+    [hubunganOrtu, 'Hubungan wajib dipilih'],
+    [jenisTest, 'Jenis test wajib dipilih'],
+    [kesehatanAnak, 'Riwayat penyakit wajib dipilih; bila ada, tulis rinciannya'],
+    [alergiAnak, 'Alergi wajib dipilih; bila ada, tulis rinciannya'],
+    [traumaAnak, 'Trauma wajib dipilih; bila ada, tulis rinciannya'],
+    [kerjasamaSanksi, 'Komitmen dengan aturan wajib dipilih'],
+    [pembayaranPangkal, 'Pembayaran uang pangkal wajib dipilih'],
+    [spp, 'Pilihan SPP wajib dipilih'],
+  ])) return;
 
   let linkedSiswaId = null;
   let namaSiswaManual = '';
@@ -2743,12 +2455,14 @@ async function saveOrtu() {
   } else {
     namaSiswaManual = (document.getElementById('namaSiswaManual')||{}).value || '';
     tingkatanManual = (document.getElementById('tingkatanManual')||{}).value || '';
-    if (!namaSiswaManual) { showToast('⚠️ Nama siswa manual wajib diisi'); return; }
+    if (!namaSiswaManual) { showToast('Nama siswa manual wajib diisi'); return; }
   }
 
-  const foto = document.getElementById('previewFotoOrtu').src;
+  // Jawaban dari form versi lama (alamat, sumber info, dll.) ikut dipertahankan
+  const lama = DB.ortu.find(o => o.id === _editOrtuId) || {};
 
   const obj = {
+    ...lama,
     id: _editOrtuId || (usingSupabase() ? linkedSiswaId : genId()),
     jenisTest,
     siswaId: linkedSiswaId,
@@ -2756,22 +2470,20 @@ async function saveOrtu() {
     tingkatanManual,
     namaOrtu,
     hubunganOrtu,
-    noHpOrtu: document.getElementById('noHpOrtu').value,
-    alamatOrtu: document.getElementById('alamatOrtu').value,
-    sumberInfo,
-    sumberInfoLain: document.getElementById('sumberInfoLain').value,
-    pengarahOrtu,
-    siapKeputusan,
+    noHpOrtu: document.getElementById('noHpOrtu').value.trim(),
+    kesehatanAnak,
+    alergiAnak,
+    traumaAnak,
     kerjasamaSanksi,
-    catatanPendidikan: document.getElementById('catatanPendidikan').value,
+    uangPangkal: _editOrtuId ? pangkalOrtu(lama) : BIAYA.pangkal,
     pembayaranPangkal,
     spp,
+    uangBuku: getRadioVal('uangBuku'),
     catatanPembiayaan: document.getElementById('catatanPembiayaan').value,
-    foto: '',
-    namaPetugas: document.getElementById('namaPetugasOrtu').value,
-    tanggalWawancara: document.getElementById('tanggalWawancaraOrtu').value,
+    namaPetugas: lama.namaPetugas || currentUser?.email || '',
+    tanggalWawancara: lama.tanggalWawancara || hariIni(),
     statusPersetujuan: getRadioVal('statusPersetujuan'),
-    createdAt: _editOrtuId ? (DB.ortu.find(o=>o.id===_editOrtuId)||{}).createdAt : new Date().toISOString(),
+    createdAt: lama.createdAt || new Date().toISOString(),
     updatedAt: new Date().toISOString()
   };
 
@@ -2788,8 +2500,9 @@ async function saveOrtu() {
     return;
   }
   DB.ortu = list;
+  if (!_editOrtuId) _jenisTestTerakhir = jenisTest;
   _editOrtuId = null;
-  showToast(`✅ Data ortu/wali disimpan!`);
+  showToast(`Data ortu/wali disimpan!`);
   showPage(isAdmin() ? 'ortu' : 'home');
 }
 
@@ -2856,35 +2569,23 @@ function renderRekap() {
     ` : ''}
 
     <!-- RINGKASAN -->
-    <div class="stats-grid">
-      <div class="stat-card">
-        <div class="stat-number">${siswa.length}</div>
-        <div class="stat-label">Total Peserta</div>
-      </div>
-      <div class="stat-card">
-        <div class="stat-number">${ortu.length}</div>
-        <div class="stat-label">Wawancara Ortu</div>
-      </div>
-    </div>
+    <section class="summary">
+      <dl class="figures">
+        <div><dt>Total Peserta</dt><dd>${siswa.length}</dd></div>
+        <div><dt>Wawancara Ortu</dt><dd>${ortu.length}</dd></div>
+        <div><dt>Siswa Lengkap Ortu</dt><dd>${audit.paired}</dd></div>
+        <div><dt>Catatan Audit</dt><dd>${audit.totalIssues}</dd></div>
+      </dl>
+    </section>
 
     <div class="card">
       <div class="card-title"><span class="material-symbols-outlined" style="font-size:15px;vertical-align:middle;line-height:1">fact_check</span> Audit Kelengkapan Data</div>
-      <div class="stats-grid" style="grid-template-columns:repeat(2,1fr);margin-bottom:12px">
-        <div class="stat-card" style="padding:14px">
-          <div class="stat-number" style="font-size:28px;color:${audit.totalIssues ? 'var(--accent)' : 'var(--primary)'}">${audit.totalIssues}</div>
-          <div class="stat-label">Catatan Audit</div>
-        </div>
-        <div class="stat-card" style="padding:14px">
-          <div class="stat-number" style="font-size:28px">${audit.paired}</div>
-          <div class="stat-label">Siswa Lengkap Ortu</div>
-        </div>
-      </div>
-      <div class="audit-list">
+      <div class="audit-list" style="margin-top:0">
         ${audit.issues.map(item => `
           <div class="audit-item ${item.count === 0 ? 'ok' : item.count > 10 ? 'danger' : ''}">
-            <span class="audit-dot"></span>
+            <span class="audit-count">${item.count}</span>
             <div>
-              <strong>${esc(item.title)}: ${item.count}</strong>
+              <strong>${esc(item.title)}</strong>
               <span>${esc(item.detail)}</span>
             </div>
           </div>
@@ -2909,7 +2610,7 @@ function renderRekap() {
                 <td>${hasOrtu} / ${list.length}</td>
               </tr>`;
             }).join('')}
-            <tr style="font-weight:700; background:var(--bg)">
+            <tr style="font-weight:700">
               <td>TOTAL</td>
               <td>${siswa.length}</td>
               <td>${siswa.filter(s=>s.jenisTest==='Online').length}</td>
@@ -2921,21 +2622,19 @@ function renderRekap() {
       </div>
     </div>
 
+    <div class="two-col">
     <!-- HALAQAH -->
     <div class="card">
       <div class="card-title"><span class="material-symbols-outlined" style="font-size:15px;vertical-align:middle;line-height:1">menu_book</span> Penempatan Halaqah</div>
-      <div class="grid-2">
-        ${[1,2,3].map(h => `
-          <div style="text-align:center; padding:12px; background:var(--bg); border-radius:var(--radius-sm); border:1px solid var(--border)">
-            <div style="font-size:22px; font-weight:700; color:var(--primary)">${halaqahCount[h]||0}</div>
-            <div style="font-size:11px; color:var(--text-muted)">Halaqah ${h}</div>
-          </div>
-        `).join('')}
-        <div style="text-align:center; padding:12px; background:#fffbeb; border-radius:var(--radius-sm); border:1px solid rgba(217,119,6,0.2)">
-          <div style="font-size:22px; font-weight:700; color:var(--accent)">${siswa.filter(s=>!s.halaqah).length}</div>
-          <div style="font-size:11px; color:var(--accent)">Belum Ditentukan</div>
-        </div>
-      </div>
+      <table class="rekap-table">
+        <thead><tr><th>Halaqah</th><th>Jumlah</th></tr></thead>
+        <tbody>
+          ${[1,2,3].map(h => `
+            <tr><td>Halaqah ${h}</td><td><strong>${halaqahCount[h]||0}</strong></td></tr>
+          `).join('')}
+          <tr><td>Belum Ditentukan</td><td><strong>${siswa.filter(s=>!s.halaqah).length}</strong></td></tr>
+        </tbody>
+      </table>
     </div>
 
     <!-- KEPUTUSAN -->
@@ -2953,6 +2652,8 @@ function renderRekap() {
       </div>
     </div>
 
+    </div>
+
     <!-- SPP -->
     <div class="card">
       <div class="card-title"><span class="material-symbols-outlined" style="font-size:15px;vertical-align:middle;line-height:1">payments</span> Pilihan SPP</div>
@@ -2960,7 +2661,7 @@ function renderRekap() {
         <table class="rekap-table">
           <thead><tr><th>Nominal SPP</th><th>Jumlah</th></tr></thead>
           <tbody>
-            ${[800000,900000,1000000].map(s => `
+            ${daftarSpp(ortu).map(s => `
               <tr><td>${formatRupiah(s)}/bulan</td><td><strong>${sppCount[String(s)]||0}</strong></td></tr>
             `).join('')}
           </tbody>
@@ -2987,7 +2688,7 @@ function renderRekap() {
         <div id="rekap-peserta-list">
           ${rekapList.length === 0 ? `
             <div class="empty-state">
-              <div class="empty-icon"><span class="material-symbols-outlined" style="font-size:48px;vertical-align:middle;line-height:1;color:#bbcbbb">school</span></div>
+              <div class="empty-icon"><span class="material-symbols-outlined" style="font-size:48px;vertical-align:middle;line-height:1">school</span></div>
               <p>Tidak ada peserta ${rekapFilter !== 'Semua' ? rekapFilter : ''} yang cocok.</p>
             </div>
           ` : rekapList.map(s => {
@@ -2995,25 +2696,25 @@ function renderRekap() {
             return `
               <div class="peserta-item">
                 <div class="peserta-avatar">
-                  ${s.foto ? `<img src="${s.foto}" alt="foto">` : '<span class="material-symbols-outlined" style="font-size:22px;vertical-align:middle;line-height:1;color:#6c7b6d">person</span>'}
+                  <span class="material-symbols-outlined" style="font-size:22px;vertical-align:middle;line-height:1">person</span>
                 </div>
                 <div class="peserta-info">
                   <div class="peserta-name">${esc(s.namaLengkap || '—')}</div>
                   <div class="peserta-meta">
                     ${getTingkatanBadge(s.tingkatan)}
                     ${getJenisTestBadge(s.jenisTest)}
-                    ${hasOrtu ? `<span class="linked-badge">✓ Ortu</span>` : `<span class="unlinked-badge">! Ortu</span>`}
+                    ${hasOrtu ? `<span class="linked-badge"><span class="material-symbols-outlined" style="font-size:15px">check</span> Ortu</span>` : `<span class="unlinked-badge"><span class="material-symbols-outlined" style="font-size:15px">priority_high</span> Ortu</span>`}
                   </div>
                   <div class="peserta-meta" style="margin-top:2px">
-                    <span>${esc(s.asalSekolah || '—')}</span>
-                    ${s.halaqah ? `<span>· Halaqah ${esc(s.halaqah)}</span>` : ''}
+                    ${s.asalSekolah ? `<span>${esc(s.asalSekolah)}</span>` : ''}
+                    ${s.halaqah ? `<span>Halaqah ${esc(s.halaqah)}</span>` : ''}
                   </div>
                 </div>
                 <div class="peserta-actions">
                   ${isAdmin() ? `
-                    <button class="btn-icon" onclick="printSiswa('${s.id}')" title="Print/PDF"><span class="material-symbols-outlined" style="font-size:15px;vertical-align:middle;line-height:1">print</span></button>
-                    <button class="btn-icon" onclick="editSiswa('${s.id}')" title="Edit"><span class="material-symbols-outlined" style="font-size:15px;vertical-align:middle;line-height:1">edit</span></button>
-                    <button class="btn-icon danger" onclick="deleteSiswa('${s.id}')" title="Hapus"><span class="material-symbols-outlined" style="font-size:15px;vertical-align:middle;line-height:1">delete</span></button>
+                    <button class="btn-icon" onclick="printSiswa('${s.id}')" title="Print/PDF" aria-label="Print/PDF"><span class="material-symbols-outlined" style="font-size:15px;vertical-align:middle;line-height:1">print</span></button>
+                    <button class="btn-icon" onclick="editSiswa('${s.id}')" title="Edit" aria-label="Edit"><span class="material-symbols-outlined" style="font-size:15px;vertical-align:middle;line-height:1">edit</span></button>
+                    <button class="btn-icon danger" onclick="deleteSiswa('${s.id}')" title="Hapus" aria-label="Hapus"><span class="material-symbols-outlined" style="font-size:15px;vertical-align:middle;line-height:1">delete</span></button>
                   ` : ''}
                 </div>
               </div>
@@ -3046,10 +2747,9 @@ function printSiswa(id) {
       <div style="text-align:center; border-bottom:2px solid #1a5c3a; padding-bottom:12px; margin-bottom:16px">
         <div style="font-size:22px; margin-bottom:4px">🕌</div>
         <h2 style="font-family:Georgia,'Times New Roman',serif; font-size:18px; color:#1a5c3a; margin:0">PONDOK PESANTREN AL IMAM ASY-SYAFI'I TARAKAN</h2>
-        <p style="font-size:11px; color:#555; margin:4px 0 0">LEMBAR HASIL WAWANCARA SISWA — SPMB 2026/2027</p>
+        <p style="font-size:11px; color:#555; margin:4px 0 0">LEMBAR HASIL WAWANCARA SISWA — SPMB ${esc(DB.lembaga.tahunAjaran)}</p>
       </div>
 
-      ${s.foto ? `<img src="${s.foto}" style="width:100px;height:120px;object-fit:cover;border:1px solid #ccc;float:right;margin:0 0 8px 12px;border-radius:4px">` : ''}
 
       <div style="margin-bottom:12px">
         <h3 style="font-size:12px;font-weight:700;text-transform:uppercase;color:#1a5c3a;border-bottom:1px solid #ddd;padding-bottom:4px;margin-bottom:8px">A. Informasi Umum</h3>
@@ -3061,17 +2761,22 @@ function printSiswa(id) {
       <div style="clear:both; margin-bottom:12px">
         <h3 style="font-size:12px;font-weight:700;text-transform:uppercase;color:#1a5c3a;border-bottom:1px solid #ddd;padding-bottom:4px;margin-bottom:8px">B. Biodata Siswa</h3>
         <div style="display:flex;margin-bottom:4px"><div style="width:180px;color:#555">Nama Lengkap</div><div style="font-weight:600">${s.namaLengkap}</div></div>
-        <div style="display:flex;margin-bottom:4px"><div style="width:180px;color:#555">Umur</div><div>${s.umur} Tahun</div></div>
+        ${s.umur ? `<div style="display:flex;margin-bottom:4px"><div style="width:180px;color:#555">Umur</div><div>${s.umur} Tahun</div></div>` : ''}
         ${s.tanggalLahir ? `<div style="display:flex;margin-bottom:4px"><div style="width:180px;color:#555">Tanggal Lahir</div><div>${formatTanggal(s.tanggalLahir)}</div></div>` : ''}
-        <div style="display:flex;margin-bottom:4px"><div style="width:180px;color:#555">Asal Sekolah</div><div>${s.asalSekolah}</div></div>
+        ${s.asalSekolah ? `<div style="display:flex;margin-bottom:4px"><div style="width:180px;color:#555">Asal Sekolah</div><div>${esc(s.asalSekolah)}</div></div>` : ''}
       </div>
 
       <div style="margin-bottom:12px">
         <h3 style="font-size:12px;font-weight:700;text-transform:uppercase;color:#1a5c3a;border-bottom:1px solid #ddd;padding-bottom:4px;margin-bottom:8px">C. Hasil Wawancara</h3>
         <div style="display:flex;margin-bottom:4px"><div style="width:180px;color:#555">Bacaan Al-Qur'an</div><div style="font-weight:600">${s.bacaQuran||'—'}</div></div>
         <div style="display:flex;margin-bottom:4px"><div style="width:180px;color:#555">Hafalan Al-Qur'an</div><div>${s.hafalan||'Belum Ada'}${s.detailHafalan?` (${s.detailHafalan})`:''}</div></div>
-        <div style="display:flex;margin-bottom:4px"><div style="width:180px;color:#555">Diarahkan Oleh</div><div>${s.pengarah||'—'}${s.pengarahLain?` — ${s.pengarahLain}`:''}</div></div>
-        <div style="display:flex;margin-bottom:4px"><div style="width:180px;color:#555">Kesiapan Kegiatan</div><div style="font-weight:600">${s.kesiapan||'—'}</div></div>
+        ${s.pengarah ? `<div style="display:flex;margin-bottom:4px"><div style="width:180px;color:#555">Diarahkan Oleh</div><div>${esc(s.pengarah)}${s.pengarahLain?` — ${esc(s.pengarahLain)}`:''}</div></div>` : ''}
+        ${s.kesiapan ? `<div style="display:flex;margin-bottom:4px"><div style="width:180px;color:#555">Kesiapan Kegiatan</div><div>${esc(s.kesiapan)}</div></div>` : ''}
+        <div style="display:flex;margin-bottom:4px"><div style="width:180px;color:#555">Hobi</div><div>${esc(s.hobi||'—')}</div></div>
+        <div style="display:flex;margin-bottom:4px"><div style="width:180px;color:#555">Cita-cita</div><div>${esc(s.citaCita||'—')}</div></div>
+        <div style="display:flex;margin-bottom:4px"><div style="width:180px;color:#555">Riwayat Penyakit</div><div>${esc(s.kesehatan||'—')}</div></div>
+        <div style="display:flex;margin-bottom:4px"><div style="width:180px;color:#555">Alergi</div><div>${esc(s.alergi||'—')}</div></div>
+        <div style="display:flex;margin-bottom:4px"><div style="width:180px;color:#555">Trauma</div><div>${esc(s.trauma||'—')}</div></div>
         ${s.catatanWawancara ? `<div style="margin-top:6px;padding:8px;background:#f5f5f5;border-radius:4px;font-size:11px;color:#444"><strong>Catatan:</strong> ${s.catatanWawancara}</div>` : ''}
       </div>
 
@@ -3103,7 +2808,7 @@ function printSiswa(id) {
           <div style="font-size:10px;color:#666">Peserta / Siswa</div>
         </div>
       </div>
-      <div style="margin-top:16px;text-align:center;font-size:10px;color:#999">Dicetak: ${new Date().toLocaleString('id-ID')} · SPMB Al Imam Asy-Syafi'i Tarakan 2026/2027</div>
+      <div style="margin-top:16px;text-align:center;font-size:10px;color:#999">Dicetak: ${new Date().toLocaleString('id-ID')} · SPMB Al Imam Asy-Syafi'i Tarakan ${esc(DB.lembaga.tahunAjaran)}</div>
     </div>
   `;
 
@@ -3126,10 +2831,9 @@ function printOrtu(id) {
       <div style="text-align:center;border-bottom:2px solid #1a5c3a;padding-bottom:12px;margin-bottom:16px">
         <div style="font-size:22px;margin-bottom:4px">🕌</div>
         <h2 style="font-family:Georgia,'Times New Roman',serif;font-size:18px;color:#1a5c3a;margin:0">PONDOK PESANTREN AL IMAM ASY-SYAFI'I TARAKAN</h2>
-        <p style="font-size:11px;color:#555;margin:4px 0 0">LEMBAR PERSETUJUAN ORANG TUA / WALI SANTRI — SPMB 2026/2027</p>
+        <p style="font-size:11px;color:#555;margin:4px 0 0">LEMBAR PERSETUJUAN ORANG TUA / WALI SANTRI — SPMB ${esc(DB.lembaga.tahunAjaran)}</p>
       </div>
 
-      ${o.foto ? `<img src="${o.foto}" style="width:100px;height:120px;object-fit:cover;border:1px solid #ccc;float:right;margin:0 0 8px 12px;border-radius:4px">` : ''}
 
       <div style="margin-bottom:12px">
         <h3 style="font-size:12px;font-weight:700;text-transform:uppercase;color:#1a5c3a;border-bottom:1px solid #ddd;padding-bottom:4px;margin-bottom:8px">A. Data Siswa</h3>
@@ -3148,19 +2852,23 @@ function printOrtu(id) {
       </div>
 
       <div style="margin-bottom:12px">
-        <h3 style="font-size:12px;font-weight:700;text-transform:uppercase;color:#1a5c3a;border-bottom:1px solid #ddd;padding-bottom:4px;margin-bottom:8px">C. Hasil Wawancara Pendidikan</h3>
-        <div style="display:flex;margin-bottom:4px"><div style="width:180px;color:#555">Mengetahui Ponpes Dari</div><div>${o.sumberInfo||'—'}${o.sumberInfoLain?` — ${o.sumberInfoLain}`:''}</div></div>
-        <div style="display:flex;margin-bottom:4px"><div style="width:180px;color:#555">Diarahkan Oleh</div><div>${o.pengarahOrtu||'—'}</div></div>
-        <div style="display:flex;margin-bottom:4px"><div style="width:180px;color:#555">Siap Keputusan Ponpes</div><div style="font-weight:600">${o.siapKeputusan||'—'}</div></div>
-        <div style="display:flex;margin-bottom:4px"><div style="width:180px;color:#555">Kerjasama Sanksi/Reward</div><div style="font-weight:600">${o.kerjasamaSanksi||'—'}</div></div>
+        <h3 style="font-size:12px;font-weight:700;text-transform:uppercase;color:#1a5c3a;border-bottom:1px solid #ddd;padding-bottom:4px;margin-bottom:8px">C. Kesehatan Anak & Komitmen</h3>
+        <div style="display:flex;margin-bottom:4px"><div style="width:180px;color:#555">Riwayat Penyakit</div><div>${esc(o.kesehatanAnak||'—')}</div></div>
+        <div style="display:flex;margin-bottom:4px"><div style="width:180px;color:#555">Alergi</div><div>${esc(o.alergiAnak||'—')}</div></div>
+        <div style="display:flex;margin-bottom:4px"><div style="width:180px;color:#555">Trauma</div><div>${esc(o.traumaAnak||'—')}</div></div>
+        ${o.sumberInfo ? `<div style="display:flex;margin-bottom:4px"><div style="width:180px;color:#555">Mengetahui Ponpes Dari</div><div>${esc(o.sumberInfo)}${o.sumberInfoLain?` — ${esc(o.sumberInfoLain)}`:''}</div></div>` : ''}
+        ${o.pengarahOrtu ? `<div style="display:flex;margin-bottom:4px"><div style="width:180px;color:#555">Diarahkan Oleh</div><div>${esc(o.pengarahOrtu)}</div></div>` : ''}
+        ${o.siapKeputusan ? `<div style="display:flex;margin-bottom:4px"><div style="width:180px;color:#555">Siap Keputusan Ponpes</div><div>${esc(o.siapKeputusan)}</div></div>` : ''}
+        <div style="display:flex;margin-bottom:4px"><div style="width:180px;color:#555">Komitmen dengan Aturan</div><div style="font-weight:600">${esc(o.kerjasamaSanksi||'—')}</div></div>
         ${o.catatanPendidikan ? `<div style="margin-top:6px;padding:8px;background:#f5f5f5;border-radius:4px;font-size:11px"><strong>Catatan:</strong> ${o.catatanPendidikan}</div>` : ''}
       </div>
 
       <div style="margin-bottom:16px;padding:12px;background:#fffbeb;border:1px solid #fde68a;border-radius:6px">
         <h3 style="font-size:12px;font-weight:700;text-transform:uppercase;color:#d97706;margin-bottom:8px">D. Kesepakatan Pembiayaan</h3>
-        <div style="display:flex;margin-bottom:4px"><div style="width:180px;color:#555">Uang Pendaftaran</div><div style="font-weight:600">Rp 150.000</div></div>
-        <div style="display:flex;margin-bottom:4px"><div style="width:180px;color:#555">Uang Pangkal</div><div style="font-weight:600">Rp 5.000.000 (${o.pembayaranPangkal==='Lunas'?'Dibayar Lunas':'Diangsur: Rp 3jt + Rp 2jt'})</div></div>
+        <div style="display:flex;margin-bottom:4px"><div style="width:180px;color:#555">Uang Pendaftaran</div><div style="font-weight:600">${formatRupiah(BIAYA.pendaftaran)}</div></div>
+        <div style="display:flex;margin-bottom:4px"><div style="width:180px;color:#555">Uang Pangkal</div><div style="font-weight:600">${formatRupiah(pangkalOrtu(o))} (${o.pembayaranPangkal==='Lunas' ? 'Dibayar Lunas' : `Uang muka ${formatRupiah(BIAYA.uangMuka)}${o.uangPangkal === BIAYA.pangkal ? ` sebelum ${formatTanggal(BIAYA.batasUangMuka)}` : ''}, sisa ${formatRupiah(pangkalOrtu(o) - BIAYA.uangMuka)} diangsur`})</div></div>
         <div style="display:flex;margin-bottom:4px"><div style="width:180px;color:#555">SPP per Bulan</div><div style="font-weight:600">${o.spp ? formatRupiah(o.spp) : '—'}</div></div>
+        ${o.uangBuku ? `<div style="display:flex;margin-bottom:4px"><div style="width:180px;color:#555">Buku & Perlengkapan</div><div>${esc(o.uangBuku)}</div></div>` : ''}
         ${o.catatanPembiayaan ? `<div style="margin-top:6px;font-size:11px"><strong>Catatan:</strong> ${o.catatanPembiayaan}</div>` : ''}
       </div>
 
@@ -3181,7 +2889,7 @@ function printOrtu(id) {
           <div style="font-size:10px;color:#666">Orang Tua / Wali Santri</div>
         </div>
       </div>
-      <div style="margin-top:16px;text-align:center;font-size:10px;color:#999">Dicetak: ${new Date().toLocaleString('id-ID')} · SPMB Al Imam Asy-Syafi'i Tarakan 2026/2027</div>
+      <div style="margin-top:16px;text-align:center;font-size:10px;color:#999">Dicetak: ${new Date().toLocaleString('id-ID')} · SPMB Al Imam Asy-Syafi'i Tarakan ${esc(DB.lembaga.tahunAjaran)}</div>
     </div>
   `;
 
@@ -3200,7 +2908,7 @@ function printRekap() {
     <div style="max-width:700px;margin:0 auto;padding:20px;font-family:'Plus Jakarta Sans',sans-serif;color:#111;font-size:12px">
       <div style="text-align:center;border-bottom:2px solid #1a5c3a;padding-bottom:12px;margin-bottom:16px">
         <h2 style="font-family:Georgia,'Times New Roman',serif;font-size:18px;color:#1a5c3a;margin:0">PONDOK PESANTREN AL IMAM ASY-SYAFI'I TARAKAN</h2>
-        <p style="font-size:11px;color:#555;margin:4px 0 0">REKAPITULASI SPMB 2026/2027 · Dicetak: ${new Date().toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'})}</p>
+        <p style="font-size:11px;color:#555;margin:4px 0 0">REKAPITULASI SPMB ${esc(DB.lembaga.tahunAjaran)} · Dicetak: ${new Date().toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'})}</p>
       </div>
       <table style="width:100%;border-collapse:collapse;font-size:11px;margin-bottom:16px">
         <thead>
@@ -3208,7 +2916,7 @@ function printRekap() {
             <th style="padding:6px 8px;text-align:left">#</th>
             <th style="padding:6px 8px;text-align:left">Nama Siswa</th>
             <th style="padding:6px 8px;text-align:left">Tingkatan</th>
-            <th style="padding:6px 8px;text-align:left">Asal Sekolah</th>
+            <th style="padding:6px 8px;text-align:left">Baca Al-Qur'an</th>
             <th style="padding:6px 8px;text-align:center">Halaqah</th>
             <th style="padding:6px 8px;text-align:center">Keputusan</th>
             <th style="padding:6px 8px;text-align:center">SPP</th>
@@ -3221,7 +2929,7 @@ function printRekap() {
               <td style="padding:5px 8px">${i+1}</td>
               <td style="padding:5px 8px;font-weight:500">${s.namaLengkap}</td>
               <td style="padding:5px 8px">${s.tingkatan}</td>
-              <td style="padding:5px 8px">${s.asalSekolah||'—'}</td>
+              <td style="padding:5px 8px">${esc(s.bacaQuran||'—')}</td>
               <td style="padding:5px 8px;text-align:center">${s.halaqah||'—'}</td>
               <td style="padding:5px 8px;text-align:center">${s.keputusan||'Menunggu'}</td>
               <td style="padding:5px 8px;text-align:center">${ortuData&&ortuData.spp?formatRupiah(ortuData.spp):'—'}</td>
@@ -3248,7 +2956,7 @@ function exportAllData() {
     version: '1.1',
     exportedAt: new Date().toISOString(),
     institution: 'Pondok Pesantren Al Imam Asy-Syafi\'i Tarakan',
-    tahunAjaran: '2026/2027',
+    tahunAjaran: DB.lembaga.tahunAjaran,
     lembaga: DB.lembaga,
     logo: DB.logo,
     peserta: DB.peserta,
@@ -3262,7 +2970,7 @@ function exportAllData() {
   a.download = `SPMB_AlImam_Backup_${new Date().toISOString().split('T')[0]}.json`;
   a.click();
   URL.revokeObjectURL(url);
-  showToast('✅ Backup JSON berhasil di-download!');
+  showToast('Backup JSON berhasil di-download!');
 }
 
 function importData(e) {
@@ -3273,14 +2981,14 @@ function importData(e) {
   reader.onload = (ev) => {
     try {
       const data = JSON.parse(ev.target.result);
-      if (!data.siswa || !data.ortu) { showToast('❌ Format JSON tidak valid!'); return; }
+      if (!data.siswa || !data.ortu) { showToast('Format JSON tidak valid!'); return; }
       const jmlPeserta = (data.peserta||[]).length;
       showConfirm(
         'Restore dari JSON',
         `File berisi ${jmlPeserta} database peserta, ${data.siswa.length} data wawancara siswa, dan ${data.ortu.length} data ortu. Data saat ini akan ditimpa. Lanjutkan?`,
         async () => {
           if (usingSupabase()) {
-            showToast('⏳ Menyimpan ke Supabase...', 2000);
+            showToast('Menyimpan ke Supabase...', 2000);
             try {
               if (data.peserta && data.peserta.length) await upsertPesertaBulkRemote(data.peserta);
               if (data.siswa && data.siswa.length) await upsertSiswaBulkRemote(data.siswa);
@@ -3296,13 +3004,13 @@ function importData(e) {
           if (typeof data.logo === 'string') DB.logo = data.logo;
           DB.siswa = data.siswa;
           DB.ortu = data.ortu;
-          showToast(`✅ Berhasil restore: ${jmlPeserta} peserta, ${data.siswa.length} siswa, ${data.ortu.length} ortu!`);
+          showToast(`Berhasil restore: ${jmlPeserta} peserta, ${data.siswa.length} siswa, ${data.ortu.length} ortu!`);
           showPage('home');
         },
-        '📥', 'Restore', 'btn-primary'
+        'restore', 'Restore', 'btn-primary'
       );
     } catch(err) {
-      showToast('❌ File JSON tidak valid!');
+      showToast('File JSON tidak valid!');
     }
   };
   reader.readAsText(file);
@@ -3326,7 +3034,8 @@ async function exportExcel() {
     'Asal Sekolah','Baca Al-Quran','Hafalan','Detail Hafalan',
     'Yang Mengarahkan','Ket. Pengarah','Kesiapan','Catatan Wawancara',
     'Halaqah','Keputusan','Nama Petugas','Tanggal Wawancara',
-    'Dibuat','Diperbarui'
+    'Dibuat','Diperbarui',
+    'Hobi','Cita-cita','Riwayat Penyakit','Alergi','Trauma'
   ];
   const rowsSiswa = siswa.map((s, i) => [
     i+1, s.id, s.tingkatan, s.jenisTest, s.namaLengkap, s.umur,
@@ -3336,7 +3045,8 @@ async function exportExcel() {
     s.halaqah ? `Halaqah ${s.halaqah}` : 'Belum Ditentukan',
     s.keputusan||'Menunggu', s.namaPetugas||'', s.tanggalWawancara||'',
     s.createdAt ? s.createdAt.split('T')[0] : '',
-    s.updatedAt ? s.updatedAt.split('T')[0] : ''
+    s.updatedAt ? s.updatedAt.split('T')[0] : '',
+    s.hobi||'', s.citaCita||'', s.kesehatan||'', s.alergi||'', s.trauma||''
   ]);
 
   // ── Sheet 2: Data Ortu/Wali ──
@@ -3348,7 +3058,8 @@ async function exportExcel() {
     'Catatan Wawancara Pendidikan',
     'Pembayaran Pangkal','SPP per Bulan','Catatan Pembiayaan',
     'Status Persetujuan','Nama Petugas','Tanggal Wawancara',
-    'Dibuat','Diperbarui'
+    'Dibuat','Diperbarui',
+    'Uang Pangkal','Buku & Perlengkapan','Riwayat Penyakit Anak','Alergi Anak','Trauma Anak'
   ];
   const rowsOrtu = ortu.map((o, i) => {
     const siswaData = o.siswaId ? siswa.find(s => s.id === o.siswaId) : null;
@@ -3365,7 +3076,8 @@ async function exportExcel() {
       o.catatanPembiayaan||'',
       o.statusPersetujuan||'Menunggu', o.namaPetugas||'', o.tanggalWawancara||'',
       o.createdAt ? o.createdAt.split('T')[0] : '',
-      o.updatedAt ? o.updatedAt.split('T')[0] : ''
+      o.updatedAt ? o.updatedAt.split('T')[0] : '',
+      pangkalOrtu(o), o.uangBuku||'', o.kesehatanAnak||'', o.alergiAnak||'', o.traumaAnak||''
     ];
   });
 
@@ -3375,7 +3087,7 @@ async function exportExcel() {
   const mtspi = siswa.filter(s=>s.tingkatan==='MTs Putri').length;
   const ma = siswa.filter(s=>s.tingkatan==='MA').length;
   const rowsRekap = [
-    ['REKAPITULASI SPMB AL IMAM ASY-SYAFI\'I TARAKAN 2026/2027'],
+    [`REKAPITULASI SPMB AL IMAM ASY-SYAFI'I TARAKAN ${DB.lembaga.tahunAjaran}`],
     [`Dicetak: ${today}`],
     [],
     ['RINGKASAN UMUM', ''],
@@ -3405,9 +3117,7 @@ async function exportExcel() {
     ['Ditolak', siswa.filter(s=>s.keputusan==='Ditolak').length],
     [],
     ['PILIHAN SPP', ''],
-    ['Rp 800.000/bulan', ortu.filter(o=>o.spp==='800000').length],
-    ['Rp 900.000/bulan', ortu.filter(o=>o.spp==='900000').length],
-    ['Rp 1.000.000/bulan', ortu.filter(o=>o.spp==='1000000').length],
+    ...daftarSpp(ortu).map(n => [`${formatRupiah(n)}/bulan`, ortu.filter(o => Number(o.spp) === n).length]),
   ];
 
   // ── Build Workbook ──
@@ -3438,7 +3148,7 @@ async function exportExcel() {
 
   const filename = `SPMB_AlImam_${new Date().toISOString().split('T')[0]}.xlsx`;
   XLSX.writeFile(wb, filename);
-  showToast(`✅ File Excel berhasil di-download!`);
+  showToast(`File Excel berhasil di-download!`);
 }
 
 // ═══════════════════════════════════════════════════
@@ -3460,7 +3170,7 @@ async function importExcel(e) {
       const sheetNameOrtu = wb.SheetNames.find(n => n.toLowerCase().includes('ortu'));
 
       if (!sheetNameSiswa || !sheetNameOrtu) {
-        showToast('❌ Sheet "Data Siswa" atau "Data Ortu-Wali" tidak ditemukan!');
+        showToast('Sheet "Data Siswa" atau "Data Ortu-Wali" tidak ditemukan!');
         return;
       }
 
@@ -3472,7 +3182,7 @@ async function importExcel(e) {
       const dataOrtu  = rowsOrtu.slice(1).filter(r => r[5]);  // kolom 5 = Nama Ortu
 
       if (dataSiswa.length === 0 && dataOrtu.length === 0) {
-        showToast('⚠️ Tidak ada data yang bisa diimport dari file ini.'); return;
+        showToast('Tidak ada data yang bisa diimport dari file ini.'); return;
       }
 
       // Map baris siswa ke objek — sesuaikan index kolom dengan headerSiswa
@@ -3491,11 +3201,15 @@ async function importExcel(e) {
         pengarahLain: r[12]||'',
         kesiapan: r[13]||'',
         catatanWawancara: r[14]||'',
-        halaqah: r[15] ? String(r[15]).replace('Halaqah ','') : '',
+        halaqah: r[15] ? String(r[15]).replace(/Halaqah |Belum Ditentukan/, '') : '',
         keputusan: r[16]||'',
         namaPetugas: r[17]||'',
         tanggalWawancara: r[18]||'',
-        foto: '',
+        hobi: r[21]||'',
+        citaCita: r[22]||'',
+        kesehatan: r[23]||'',
+        alergi: r[24]||'',
+        trauma: r[25]||'',
         createdAt: r[19] ? new Date(r[19]).toISOString() : new Date().toISOString(),
         updatedAt: new Date().toISOString()
       }));
@@ -3527,7 +3241,11 @@ async function importExcel(e) {
           statusPersetujuan: r[18]||'',
           namaPetugas: r[19]||'',
           tanggalWawancara: r[20]||'',
-          foto: '',
+          uangPangkal: Number(r[23]) || null,
+          uangBuku: r[24]||'',
+          kesehatanAnak: r[25]||'',
+          alergiAnak: r[26]||'',
+          traumaAnak: r[27]||'',
           createdAt: r[21] ? new Date(r[21]).toISOString() : new Date().toISOString(),
           updatedAt: new Date().toISOString()
         };
@@ -3538,7 +3256,7 @@ async function importExcel(e) {
         `File berisi ${siswaImport.length} data siswa dan ${ortuImport.length} data ortu/wali. Data saat ini akan ditimpa. Lanjutkan?`,
         async () => {
           if (usingSupabase()) {
-            showToast('⏳ Menyimpan ke Supabase...', 2000);
+            showToast('Menyimpan ke Supabase...', 2000);
             try {
               if (siswaImport.length) await upsertSiswaBulkRemote(siswaImport);
               if (ortuImport.length) await upsertOrtuBulkRemote(ortuImport);
@@ -3550,13 +3268,13 @@ async function importExcel(e) {
           }
           DB.siswa = siswaImport;
           DB.ortu = ortuImport;
-          showToast(`✅ Berhasil import ${siswaImport.length} siswa, ${ortuImport.length} ortu! (Foto tidak diimport)`);
+          showToast(`Berhasil import ${siswaImport.length} siswa, ${ortuImport.length} ortu!`);
           showPage('home');
         },
-        '📊', 'Import', 'btn-primary'
+        'table_view', 'Import', 'btn-primary'
       );
     } catch(err) {
-      showToast('❌ Gagal membaca file Excel: ' + err.message);
+      showToast('Gagal membaca file Excel: ' + err.message);
     }
   };
   reader.readAsArrayBuffer(file);
@@ -3589,8 +3307,8 @@ function renderPengaturan() {
       <div class="form-group">
         <label>Logo Lembaga</label>
         <div style="display:flex;align-items:center;gap:14px;margin-bottom:4px">
-          <div id="logoPreviewBox" style="width:64px;height:64px;border-radius:999px;background:#f1eee5;border:2px solid #bbcbbb;display:flex;align-items:center;justify-content:center;font-size:28px;overflow:hidden;flex-shrink:0">
-            ${DB.logo ? `<img src="${DB.logo}" style="width:100%;height:100%;object-fit:cover">` : '🕌'}
+          <div id="logoPreviewBox" style="width:64px;height:64px;border-radius:999px;background:var(--primary-light);color:var(--primary);display:flex;align-items:center;justify-content:center;font-size:28px;overflow:hidden;flex-shrink:0">
+            ${DB.logo ? `<img src="${DB.logo}" style="width:100%;height:100%;object-fit:cover">` : KHATAM_MARK}
           </div>
           <div style="flex:1">
             <div style="display:flex;gap:8px;flex-wrap:wrap">
@@ -3619,8 +3337,8 @@ function renderPengaturan() {
 
       <div class="form-group">
         <label for="settTahunAjaran">Tahun Ajaran</label>
-        <input type="text" id="settTahunAjaran" placeholder="Contoh: 2026/2027" value="${l.tahunAjaran}">
-        <p class="text-small text-muted" style="margin-top:5px"><span class="material-symbols-outlined" style="font-size:13px;vertical-align:middle;line-height:1;color:#006d37">bolt</span> Perubahan langsung memperbarui badge di header.</p>
+        <input type="text" id="settTahunAjaran" placeholder="Contoh: 2027/2028" value="${l.tahunAjaran}">
+        <p class="text-small text-muted" style="margin-top:5px"><span class="material-symbols-outlined" style="font-size:13px;vertical-align:middle;line-height:1">bolt</span> Perubahan langsung memperbarui badge di header.</p>
       </div>
 
       <button class="btn btn-primary btn-full" onclick="saveLembaga()" style="margin-top:4px">
@@ -3637,16 +3355,12 @@ function renderPengaturan() {
         <button class="btn btn-outline btn-sm" onclick="exportAllData()"><span class="material-symbols-outlined" style="font-size:14px;vertical-align:middle;line-height:1">cloud_download</span> Backup JSON</button>
         <button class="btn btn-outline btn-sm" onclick="document.getElementById('importFilePgtr').click()"><span class="material-symbols-outlined" style="font-size:14px;vertical-align:middle;line-height:1">cloud_upload</span> Restore JSON</button>
       </div>
-      <div class="alert alert-warning" style="margin-top:10px;margin-bottom:0">
-        <span><span class="material-symbols-outlined" style="font-size:15px;vertical-align:middle;line-height:1;color:inherit;flex-shrink:0">warning</span></span>
-        <span style="font-size:11px">Excel <strong>tidak menyimpan foto</strong>. Gunakan Backup JSON untuk arsip lengkap termasuk foto.</span>
-      </div>
       <input type="file" id="importFilePgtr"      accept=".json"      style="display:none" onchange="importData(event)">
       <input type="file" id="importExcelFilePgtr" accept=".xlsx,.xls" style="display:none" onchange="importExcel(event)">
     </div>
 
     <!-- RESET DATA -->
-    <div class="card" style="border-color:rgba(186,26,26,0.2)">
+    <div class="card">
       <div class="card-title" style="color:var(--danger)"><span class="material-symbols-outlined" style="font-size:15px;vertical-align:middle;line-height:1;color:inherit">dangerous</span> Zona Berbahaya</div>
       <p class="text-small text-muted" style="margin-bottom:12px">Tindakan di bawah ini tidak dapat dibatalkan.</p>
       <div style="display:flex;flex-direction:column;gap:8px">
@@ -3662,13 +3376,13 @@ function uploadLogo(e) {
   if (!requireAdmin('Upload logo')) { e.target.value = ''; return; }
   const file = e.target.files[0];
   if (!file) return;
-  if (!file.type.startsWith('image/')) { showToast('⚠️ File harus berupa gambar!'); return; }
-  if (file.size > 2 * 1024 * 1024) { showToast('⚠️ Ukuran file maksimal 2MB!'); return; }
+  if (!file.type.startsWith('image/')) { showToast('File harus berupa gambar!'); return; }
+  if (file.size > 2 * 1024 * 1024) { showToast('Ukuran file maksimal 2MB!'); return; }
   const reader = new FileReader();
   reader.onload = (ev) => {
     DB.logo = ev.target.result;
     updateHeaderInfo();
-    showToast('✅ Logo berhasil diupload!');
+    showToast('Logo berhasil diupload!');
     renderPengaturan();
   };
   reader.readAsDataURL(file);
@@ -3679,9 +3393,9 @@ function hapusLogo() {
   showConfirm('Hapus Logo', 'Hapus logo dan kembali ke ikon default?', () => {
     DB.logo = '';
     updateHeaderInfo();
-    showToast('✅ Logo dihapus');
+    showToast('Logo dihapus');
     renderPengaturan();
-  }, '🗑️', 'Hapus', 'btn-danger');
+  }, 'delete', 'Hapus', 'btn-danger');
 }
 
 function saveLembaga() {
@@ -3690,12 +3404,12 @@ function saveLembaga() {
   const alamat      = (document.getElementById('settAlamat').value || '').trim();
   const tahunAjaran = (document.getElementById('settTahunAjaran').value || '').trim();
 
-  if (!nama)        { showToast('⚠️ Nama lembaga wajib diisi'); return; }
-  if (!tahunAjaran) { showToast('⚠️ Tahun ajaran wajib diisi'); return; }
+  if (!nama)        { showToast('Nama lembaga wajib diisi'); return; }
+  if (!tahunAjaran) { showToast('Tahun ajaran wajib diisi'); return; }
 
   DB.lembaga = { nama, alamat, tahunAjaran };
   updateHeaderInfo();
-  showToast('✅ Data lembaga berhasil disimpan!');
+  showToast('Data lembaga berhasil disimpan!');
 }
 
 function resetSemuaData() {
@@ -3713,10 +3427,10 @@ function resetSemuaData() {
       DB.siswa    = [];
       DB.ortu     = [];
       DB.peserta  = [];
-      showToast('✅ Semua data berhasil dihapus');
+      showToast('Semua data berhasil dihapus');
       showPage('home');
     },
-    '🗑️', 'Hapus Semua', 'btn-danger'
+    'delete', 'Hapus Semua', 'btn-danger'
   );
 }
 
