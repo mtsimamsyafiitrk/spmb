@@ -175,7 +175,7 @@
 
   /* ── RADIO / CHECK ── */
   .radio-group, .check-group { display: flex; flex-wrap: wrap; gap: 8px; }
-  .radio-btn, .check-btn { flex: 0 0 auto; position: relative; }
+  .radio-btn, .check-btn { flex: 0 0 auto; position: relative; max-width: 100%; }
   /* Tetap bisa difokus keyboard, tidak display:none */
   .radio-btn input, .check-btn input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
   .radio-btn label, .check-btn label {
@@ -191,6 +191,16 @@
     background: var(--primary); border-color: var(--primary); color: #fff; font-weight: 600;
   }
   .radio-btn input:focus-visible + label, .check-btn input:focus-visible + label { outline: 3px solid #c2952b; outline-offset: 2px; }
+
+  /* Isian rincian muncul hanya saat memilih "Ada" */
+  .rincian { margin-top: 8px; display: none; }
+  .form-group:has(input[value="Ada"]:checked) .rincian { display: block; }
+  .biaya { display: grid; gap: 10px; margin-bottom: 20px; }
+  .biaya div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 16px; padding-bottom: 10px; border-bottom: 1px solid var(--line); }
+  .biaya dt { color: var(--text-muted); }
+  .biaya dd { font-weight: 700; font-variant-numeric: tabular-nums; }
+  .biaya small { flex-basis: 100%; font-size: 13px; color: var(--text-light); }
+  .form-actions { display: grid; grid-template-columns: 1fr 2fr; gap: 10px; }
 
   /* ── BUTTONS ── */
   .btn {
@@ -256,19 +266,6 @@
   .nama-row { display: flex; align-items: center; gap: 10px; border-top: 1px solid var(--line); padding: 4px 0; }
   .nama-row .no { width: 24px; text-align: right; flex-shrink: 0; font-size: 13px; color: var(--text-light); font-variant-numeric: tabular-nums; }
   .nama-row .nama { flex: 1; min-width: 0; font-size: 14px; font-weight: 500; overflow-wrap: anywhere; }
-
-  /* ── PHOTO AREA ── */
-  .photo-area {
-    border: 1.5px dashed #a9bdb2; border-radius: var(--radius-sm);
-    padding: 24px; text-align: center; cursor: pointer;
-    transition: border-color 0.18s, background-color 0.18s; background: var(--bg-input);
-  }
-  .photo-area:hover { border-color: var(--primary); background: var(--primary-light); }
-  .photo-area .photo-icon { margin-bottom: 8px; }
-  .photo-area .material-symbols-outlined { color: var(--primary) !important; }
-  .photo-area p { font-size: 14px; color: var(--text-muted); }
-  .photo-preview { width: 100%; max-height: 220px; object-fit: cover; border-radius: var(--radius-sm); display: none; margin-bottom: 10px; }
-  .photo-btns { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
 
   /* ── PANEL RINGKASAN ── */
   .summary {
@@ -1049,8 +1046,12 @@ function mapSiswaFromRemote(row) {
     pengarah: row.pengarah || '',
     pengarahLain: row.pengarah_lain || '',
     kesiapan: row.kesiapan || '',
+    hobi: row.hobi || '',
+    citaCita: row.cita_cita || '',
+    kesehatan: row.kesehatan || '',
+    alergi: row.alergi || '',
+    trauma: row.trauma || '',
     catatanWawancara: row.catatan_wawancara || '',
-    foto: row.foto_url || '',
     halaqah: row.halaqah || '',
     keputusan: row.keputusan || 'Menunggu',
     namaPetugas: row.nama_petugas || '',
@@ -1084,8 +1085,12 @@ function mapOrtuFromRemote(row, siswaList = []) {
     catatanPendidikan: row.catatan_pendidikan || '',
     pembayaranPangkal: row.pembayaran_pangkal || '',
     spp: row.spp ? String(row.spp) : '',
+    uangPangkal: row.uang_pangkal || null,
+    uangBuku: row.uang_buku || '',
+    kesehatanAnak: row.kesehatan_anak || '',
+    alergiAnak: row.alergi_anak || '',
+    traumaAnak: row.trauma_anak || '',
     catatanPembiayaan: row.catatan_pembiayaan || '',
-    foto: row.foto_url || '',
     namaPetugas: row.nama_petugas || '',
     tanggalWawancara: row.tanggal_wawancara || '',
     statusPersetujuan: row.status_persetujuan || 'Menunggu',
@@ -1108,8 +1113,12 @@ function siswaToRemoteRow(s) {
     pengarah: s.pengarah || null,
     pengarah_lain: s.pengarahLain || null,
     kesiapan: s.kesiapan || null,
+    hobi: s.hobi || null,
+    cita_cita: s.citaCita || null,
+    kesehatan: s.kesehatan || null,
+    alergi: s.alergi || null,
+    trauma: s.trauma || null,
     catatan_wawancara: s.catatanWawancara || null,
-    foto_url: null,
     halaqah: s.halaqah || null,
     keputusan: s.keputusan || 'Menunggu',
     nama_petugas: currentUser?.email || s.namaPetugas || null,
@@ -1134,8 +1143,12 @@ function ortuToRemoteRow(o) {
     catatan_pendidikan: o.catatanPendidikan || null,
     pembayaran_pangkal: o.pembayaranPangkal || null,
     spp: maybeNumber(o.spp),
+    uang_pangkal: maybeNumber(o.uangPangkal),
+    uang_buku: o.uangBuku || null,
+    kesehatan_anak: o.kesehatanAnak || null,
+    alergi_anak: o.alergiAnak || null,
+    trauma_anak: o.traumaAnak || null,
     catatan_pembiayaan: o.catatanPembiayaan || null,
-    foto_url: null,
     nama_petugas: currentUser?.email || o.namaPetugas || null,
     petugas_id: currentUser?.id || null,
     tanggal_wawancara: o.tanggalWawancara || null,
@@ -1165,6 +1178,7 @@ async function loadSupabaseData({ rerender = true, force = false } = {}) {
       id, peserta_id, jenis_test, umur, tanggal_lahir,
       asal_sekolah, baca_quran, hafalan, detail_hafalan,
       pengarah, pengarah_lain, kesiapan, catatan_wawancara,
+      hobi, cita_cita, kesehatan, alergi, trauma,
       halaqah, keputusan, nama_petugas, tanggal_wawancara,
       petugas_id, created_at, updated_at
     `).order('updated_at', { ascending: false });
@@ -1173,6 +1187,7 @@ async function loadSupabaseData({ rerender = true, force = false } = {}) {
       no_hp_ortu, alamat_ortu, sumber_info, sumber_info_lain,
       pengarah_ortu, siap_keputusan, kerjasama_sanksi,
       catatan_pendidikan, pembayaran_pangkal, spp,
+      uang_pangkal, uang_buku, kesehatan_anak, alergi_anak, trauma_anak,
       catatan_pembiayaan, nama_petugas, tanggal_wawancara,
       petugas_id, status_persetujuan, created_at, updated_at
     `).order('updated_at', { ascending: false });
@@ -1272,6 +1287,7 @@ async function reloadSiswaOnly() {
     id, peserta_id, jenis_test, umur, tanggal_lahir,
     asal_sekolah, baca_quran, hafalan, detail_hafalan,
     pengarah, pengarah_lain, kesiapan, catatan_wawancara,
+      hobi, cita_cita, kesehatan, alergi, trauma,
     halaqah, keputusan, nama_petugas, tanggal_wawancara,
     petugas_id, created_at, updated_at
   `).order('updated_at', { ascending: false });
@@ -1292,6 +1308,7 @@ async function reloadOrtuOnly() {
     no_hp_ortu, alamat_ortu, sumber_info, sumber_info_lain,
     pengarah_ortu, siap_keputusan, kerjasama_sanksi,
     catatan_pendidikan, pembayaran_pangkal, spp,
+      uang_pangkal, uang_buku, kesehatan_anak, alergi_anak, trauma_anak,
     catatan_pembiayaan, nama_petugas, tanggal_wawancara,
     petugas_id, status_persetujuan, created_at, updated_at
   `).order('updated_at', { ascending: false });
@@ -1905,6 +1922,80 @@ let _editOrtuId = null;
 // SISWA FORM
 // ═══════════════════════════════════════════════════
 
+// Ubah biaya dan batas waktu di sini saja; form, cetak, dan rekap mengikuti
+const BIAYA = {
+  pendaftaran: 150000,
+  pangkal: 5100000,
+  uangMuka: 3000000,
+  batasUangMuka: '2028-05-15',
+  spp: [800000, 1000000, 1200000],
+};
+const PANGKAL_LAMA = 5000000; // kesepakatan sebelum kolom uang_pangkal ada
+
+function pangkalOrtu(o) { return Number(o.uangPangkal) || PANGKAL_LAMA; }
+
+// Termasuk nominal lama yang masih dipakai data tersimpan
+function daftarSpp(ortu) {
+  return [...new Set([...BIAYA.spp, ...ortu.map(o => Number(o.spp)).filter(Boolean)])].sort((a, b) => a - b);
+}
+
+// Tanggal menurut jam perangkat, bukan UTC (UTC masih kemarin sebelum pukul 08.00 WITA)
+function hariIni() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+
+let _jenisTestTerakhir = 'Offline';
+
+function pilihan(label, name, opsi, nilai, wajib = true) {
+  return `
+    <div class="form-group" role="radiogroup" aria-label="${esc(label)}">
+      <label>${label} ${wajib ? '<span class="req">*</span>' : '<span class="hint">(opsional)</span>'}</label>
+      <div class="radio-group">
+        ${opsi.map((o, i) => {
+          const [v, teks] = Array.isArray(o) ? o : [o, o];
+          return `<div class="radio-btn">
+            <input type="radio" name="${name}" id="${name}_${i}" value="${esc(v)}" ${nilai === v ? 'checked' : ''}>
+            <label for="${name}_${i}">${esc(teks)}</label>
+          </div>`;
+        }).join('')}
+      </div>
+    </div>`;
+}
+
+// "Tidak ada" / "Ada" + rincian. Tersimpan sebagai satu teks: "Tidak ada" atau rinciannya.
+function pilihanAda(label, name, contoh, nilai) {
+  const status = !nilai ? '' : nilai === 'Tidak ada' ? 'Tidak ada' : 'Ada';
+  return pilihan(label, name, ['Tidak ada', 'Ada'], status).replace(/<\/div>\s*$/, `
+      <input type="text" class="rincian" id="${name}Rincian" aria-label="Rincian ${esc(label)}" placeholder="${esc(contoh)}" value="${status === 'Ada' ? esc(nilai) : ''}">
+    </div>`);
+}
+
+function nilaiAda(name) {
+  return getRadioVal(name) === 'Ada' ? document.getElementById(name + 'Rincian').value.trim() : getRadioVal(name);
+}
+
+// Mengembalikan true dan menampilkan pesan untuk isian wajib pertama yang masih kosong
+function adaYangKosong(daftar) {
+  const kosong = daftar.find(([nilai]) => !nilai);
+  if (kosong) showToast(kosong[1]);
+  return !!kosong;
+}
+
+function pertanyaanKesehatan(k, nilai) {
+  return pilihanAda('Riwayat penyakit', 'kesehatan' + k, 'Sebutkan penyakit, obat rutin, atau keluhan', nilai[0])
+    + pilihanAda('Alergi', 'alergi' + k, 'Sebutkan makanan, obat, atau lainnya', nilai[1])
+    + pilihanAda('Trauma', 'trauma' + k, 'Sebutkan yang perlu diketahui pembina', nilai[2]);
+}
+
+function tombolForm(simpan, batal) {
+  return `
+    <div class="form-actions">
+      <button class="btn btn-outline" onclick="${batal}">Batal</button>
+      <button class="btn btn-primary" onclick="${simpan}"><span class="material-symbols-outlined" style="font-size:20px">save</span> Simpan</button>
+    </div>`;
+}
+
 function renderSiswaForm() {
   const isEdit = !!_editSiswaId;
   const data = isEdit ? DB.siswa.find(s => s.id === _editSiswaId) || {} : {};
@@ -1919,266 +2010,75 @@ function renderSiswaForm() {
       </div>
     </div>
 
-    <p class="required-note"><span>*</span> Wajib diisi</p>
+    <p class="required-note"><span>*</span> Wajib diisi · Tanggal wawancara otomatis: <strong>${formatTanggal(data.tanggalWawancara || hariIni())}</strong></p>
 
-    <!-- PILIH PESERTA DARI DATABASE -->
     <div class="card">
-      <div class="card-title"><span class="material-symbols-outlined" style="font-size:15px;vertical-align:middle;line-height:1">person_search</span> Pilih Peserta</div>
-
+      <div class="card-title">Peserta</div>
       ${DB.peserta.length === 0 ? `
-        <div class="alert alert-warning" style="margin-bottom:0">
-          <span><span class="material-symbols-outlined" style="font-size:15px;vertical-align:middle;line-height:1;color:inherit;flex-shrink:0">warning</span></span>
-          <span>Database peserta kosong. Tambah nama peserta dulu di Beranda.</span>
+        <div class="alert alert-warning">
+          <span class="material-symbols-outlined">warning</span>
+          <span>Database peserta kosong. Tambah nama peserta dulu di menu Siswa.</span>
         </div>
       ` : `
         <div class="form-group">
           <label for="pesertaSelect">Nama Peserta <span class="req">*</span></label>
-          <select id="pesertaSelect" onchange="onPesertaSelectChange()">
+          <select id="pesertaSelect">
             <option value="">-- Pilih nama peserta --</option>
             ${['MTs Putra','MTs Putri','MA'].map(t => {
-              const list = DB.peserta.filter(p => p.tingkatan === t);
+              const terpilih = p => data.pesertaId === p.id || data.namaLengkap === p.nama;
+              const list = DB.peserta.filter(p => p.tingkatan === t && (terpilih(p) || !DB.siswa.some(s => s.pesertaId === p.id)));
               if (list.length === 0) return '';
               return `<optgroup label="${t}">${list.map(p =>
-                `<option value="${esc(p.id)}" data-nama="${esc(p.nama)}" data-tingkatan="${esc(p.tingkatan)}" ${data.pesertaId===p.id||data.namaLengkap===p.nama?'selected':''}>${esc(p.nama)}</option>`
+                `<option value="${esc(p.id)}" data-nama="${esc(p.nama)}" data-tingkatan="${esc(p.tingkatan)}" ${terpilih(p)?'selected':''}>${esc(p.nama)}</option>`
               ).join('')}</optgroup>`;
             }).join('')}
           </select>
-        </div>
-        <div class="grid-2">
-          <div class="form-group">
-            <label>Tingkatan</label>
-            <div id="infoTingkatan" style="padding:10px 12px;background:var(--bg-input);border:1px solid var(--border);border-radius:var(--radius-sm);font-size:14px;color:var(--text-muted)">
-              ${data.tingkatan || '— otomatis —'}
-            </div>
-          </div>
-          <div class="form-group">
-            <label>Jenis Test <span class="req">*</span></label>
-            <div class="radio-group" style="flex-direction:column;gap:6px">
-              ${['Online','Offline'].map(j => `
-                <div class="radio-btn">
-                  <input type="radio" name="jenisTest" id="jt_${j}" value="${j}" ${data.jenisTest===j?'checked':''}>
-                  <label for="jt_${j}" style="border-radius:var(--radius-sm)">${j==='Online'?'<span class="material-symbols-outlined" style="font-size:13px;vertical-align:middle;line-height:1">laptop</span> Online':'<span class="material-symbols-outlined" style="font-size:13px;vertical-align:middle;line-height:1">edit_note</span> Offline'}</label>
-                </div>
-              `).join('')}
-            </div>
-          </div>
+          ${isEdit ? '' : '<p class="text-small text-muted mt-2">Hanya menampilkan peserta yang belum diwawancarai.</p>'}
         </div>
       `}
+      ${pilihan('Jenis Test', 'jenisTest', ['Online','Offline'], data.jenisTest || _jenisTestTerakhir)}
     </div>
 
-    <!-- BIODATA TAMBAHAN -->
     <div class="card">
-      <div class="card-title"><span class="material-symbols-outlined" style="font-size:15px;vertical-align:middle;line-height:1">badge</span> Biodata Tambahan</div>
-
-      <div class="grid-2">
-        <div class="form-group">
-          <label for="umur">Umur <span class="req">*</span></label>
-          <input type="number" id="umur" placeholder="Tahun" min="10" max="25" value="${data.umur||''}">
-        </div>
-        <div class="form-group">
-          <label for="tanggalLahir">Tgl Lahir <span class="hint">(opsional)</span></label>
-          <input type="date" id="tanggalLahir" value="${data.tanggalLahir||''}">
-        </div>
-      </div>
-
-      <div class="form-group">
-        <label for="asalSekolah">Asal Sekolah <span class="req">*</span></label>
-        <input type="text" id="asalSekolah" placeholder="Nama sekolah asal" value="${data.asalSekolah||''}">
-      </div>
+      <div class="card-title">Al-Qur'an</div>
+      ${pilihan("Kemampuan Membaca Al-Qur'an", 'bacaQuran', ['Belum Bisa','Bisa (Tidak Lancar)','Lancar','Sangat Lancar'], data.bacaQuran)}
+      ${pilihan("Kemampuan Menghafal Al-Qur'an", 'hafalan', ['Belum Ada','Juz Amma','1-5 Juz','6-10 Juz','> 10 Juz'], data.hafalan)}
     </div>
 
-    <!-- WAWANCARA -->
     <div class="card">
-      <div class="card-title"><span class="material-symbols-outlined" style="font-size:15px;vertical-align:middle;line-height:1">mic</span> Wawancara Siswa</div>
-
+      <div class="card-title">Hobi &amp; Cita-cita</div>
       <div class="form-group">
-        <label>Kemampuan Membaca Al-Qur'an <span class="req">*</span></label>
-        <div class="radio-group">
-          ${['Belum Bisa','Bisa (Tidak Lancar)','Lancar','Sangat Lancar'].map(v => `
-            <div class="radio-btn">
-              <input type="radio" name="bacaQuran" id="bq_${v.replace(/[^a-z]/gi,'_')}" value="${v}" ${data.bacaQuran===v?'checked':''}>
-              <label for="bq_${v.replace(/[^a-z]/gi,'_')}">${v}</label>
-            </div>
-          `).join('')}
-        </div>
+        <label for="hobi">Hobi <span class="req">*</span></label>
+        <input type="text" id="hobi" value="${esc(data.hobi)}">
       </div>
-
       <div class="form-group">
-        <label>Hafalan Al-Qur'an</label>
-        <div class="radio-group">
-          ${['Belum Ada','Juz Amma','1-5 Juz','6-10 Juz','> 10 Juz'].map(v => `
-            <div class="radio-btn">
-              <input type="radio" name="hafalan" id="hf_${v.replace(/[^a-z0-9]/gi,'_')}" value="${v}" ${data.hafalan===v?'checked':''}>
-              <label for="hf_${v.replace(/[^a-z0-9]/gi,'_')}">${v}</label>
-            </div>
-          `).join('')}
-        </div>
-      </div>
-
-      <div class="form-group">
-        <label>Detail Hafalan <span class="hint">(opsional)</span></label>
-        <input type="text" id="detailHafalan" placeholder="Contoh: Surah Al-Baqarah 1-50" value="${data.detailHafalan||''}">
-      </div>
-
-      <div class="form-group">
-        <label>Yang Mengarahkan Masuk Ponpes <span class="req">*</span></label>
-        <div class="radio-group">
-          ${['Orang Tua/Wali','Guru/Ustadz','Teman/Keluarga','Keinginan Sendiri','Lainnya'].map(v => `
-            <div class="radio-btn">
-              <input type="radio" name="pengarah" id="pa_${v.replace(/[^a-z]/gi,'_')}" value="${v}" ${data.pengarah===v?'checked':''}>
-              <label for="pa_${v.replace(/[^a-z]/gi,'_')}">${v}</label>
-            </div>
-          `).join('')}
-        </div>
-      </div>
-
-      <div class="form-group">
-        <label>Keterangan Pengarah <span class="hint">(jika Lainnya)</span></label>
-        <input type="text" id="pengarahLain" placeholder="Sebutkan..." value="${data.pengarahLain||''}">
-      </div>
-
-      <div class="form-group">
-        <label>Kesiapan Mengikuti Kegiatan Pondok <span class="req">*</span></label>
-        <div class="radio-group">
-          ${['Sangat Siap','Siap','Ragu-ragu','Tidak Siap'].map(v => `
-            <div class="radio-btn">
-              <input type="radio" name="kesiapan" id="ks_${v.replace(/[^a-z]/gi,'_')}" value="${v}" ${data.kesiapan===v?'checked':''}>
-              <label for="ks_${v.replace(/[^a-z]/gi,'_')}">${v}</label>
-            </div>
-          `).join('')}
-        </div>
-      </div>
-
-      <div class="form-group">
-        <label>Catatan Wawancara <span class="hint">(opsional)</span></label>
-        <textarea id="catatanWawancara" placeholder="Catatan tambahan dari petugas wawancara...">${data.catatanWawancara||''}</textarea>
+        <label for="citaCita">Cita-cita <span class="req">*</span></label>
+        <input type="text" id="citaCita" value="${esc(data.citaCita)}">
       </div>
     </div>
 
-    <!-- FOTO -->
     <div class="card">
-      <div class="card-title"><span class="material-symbols-outlined" style="font-size:15px;vertical-align:middle;line-height:1">photo_camera</span> Foto Peserta</div>
-      <img id="previewFoto" class="photo-preview" src="${data.foto||''}" style="${data.foto?'display:block':''}">
-      <div class="photo-area" id="photoArea" ${data.foto?'style="display:none"':''}>
-        <div class="photo-icon"><span class="material-symbols-outlined" style="font-size:40px;vertical-align:middle;line-height:1">add_a_photo</span></div>
-        <p>Ketuk untuk pilih atau ambil foto</p>
-      </div>
-      <input type="file" id="fotoInput" accept="image/*" capture="environment" style="display:none" onchange="handleFoto(event)">
-      <div class="photo-btns mt-2">
-        <button class="btn btn-outline btn-sm" onclick="document.getElementById('fotoInput').click()"><span class="material-symbols-outlined" style="font-size:14px;vertical-align:middle;line-height:1">upload</span> Upload / Kamera</button>
-        ${data.foto ? `<button class="btn btn-outline btn-sm" onclick="clearFoto()"><span class="material-symbols-outlined" style="font-size:14px;vertical-align:middle;line-height:1">delete</span> Hapus Foto</button>` : ''}
-      </div>
+      <div class="card-title">Kesehatan</div>
+      ${pertanyaanKesehatan('', [data.kesehatan, data.alergi, data.trauma])}
     </div>
 
-    <!-- PENILAIAN & KEPUTUSAN -->
     <div class="card">
-      <div class="card-title"><span class="material-symbols-outlined" style="font-size:15px;vertical-align:middle;line-height:1">grading</span> Hasil Penilaian & Keputusan</div>
-
+      <div class="card-title">Hasil</div>
+      ${pilihan('Penempatan Halaqah', 'halaqah', [['1','Halaqah 1'],['2','Halaqah 2'],['3','Halaqah 3'],['Belum Ditentukan','Belum Ditentukan']], data.halaqah || 'Belum Ditentukan')}
+      ${pilihan('Keputusan Penerimaan', 'keputusan', ['Diterima','Diterima Bersyarat','Ditolak','Menunggu'], data.keputusan || 'Menunggu')}
       <div class="form-group">
-        <label>Penempatan Halaqah <span class="req">*</span></label>
-        <div class="radio-group">
-          ${['Halaqah 1','Halaqah 2','Halaqah 3','Belum Ditentukan'].map(v => `
-            <div class="radio-btn">
-              <input type="radio" name="halaqah" id="hl_${v.replace(' ','_')}" value="${v.replace('Halaqah ','')}" ${data.halaqah===v.replace('Halaqah ','') || (v==='Belum Ditentukan'&&!data.halaqah)?'checked':''}>
-              <label for="hl_${v.replace(' ','_')}">${v}</label>
-            </div>
-          `).join('')}
-        </div>
-      </div>
-
-      <div class="form-group">
-        <label>Keputusan Penerimaan</label>
-        <div class="radio-group">
-          ${['Diterima','Diterima Bersyarat','Ditolak','Menunggu'].map(v => `
-            <div class="radio-btn">
-              <input type="radio" name="keputusan" id="kp_${v.replace(' ','_')}" value="${v}" ${data.keputusan===v||(!data.keputusan&&v==='Menunggu')?'checked':''}>
-              <label for="kp_${v.replace(' ','_')}">${v}</label>
-            </div>
-          `).join('')}
-        </div>
-      </div>
-
-      <div class="form-group">
-        <label for="namaPetugas">Nama Petugas Wawancara</label>
-        <input type="text" id="namaPetugas" placeholder="Nama petugas" value="${data.namaPetugas||''}">
-      </div>
-
-      <div class="form-group">
-        <label for="tanggalWawancara">Tanggal Wawancara</label>
-        <input type="date" id="tanggalWawancara" value="${data.tanggalWawancara||new Date().toISOString().split('T')[0]}">
+        <label for="catatanWawancara">Catatan <span class="hint">(opsional)</span></label>
+        <textarea id="catatanWawancara">${esc(data.catatanWawancara)}</textarea>
       </div>
     </div>
 
-    <!-- ACTION BUTTONS -->
-    <div style="display:flex; flex-direction:column; gap:10px; margin-top:4px">
-      <button class="btn btn-primary btn-full" onclick="saveSiswa()">
-        <span class="material-symbols-outlined" style="font-size:15px;vertical-align:middle;line-height:1">save</span> ${isEdit ? 'Simpan Perubahan' : 'Simpan Data Siswa'}
-      </button>
-      <button class="btn btn-outline btn-full" onclick="_editSiswaId=null; showPage(isAdmin() ? 'siswa' : 'home')">Batal</button>
-    </div>
+    ${tombolForm('saveSiswa()', "_editSiswaId=null; showPage(isAdmin() ? 'siswa' : 'home')")}
   `;
-
-  // Attach photo area click
-  document.getElementById('photoArea').addEventListener('click', () => {
-    document.getElementById('fotoInput').click();
-  });
-}
-
-function onPesertaSelectChange() {
-  const sel = document.getElementById('pesertaSelect');
-  const opt = sel.options[sel.selectedIndex];
-  if (!opt || !opt.value) return;
-  const nama = opt.getAttribute('data-nama') || '';
-  const tingkatan = opt.getAttribute('data-tingkatan') || '';
-  const infoEl = document.getElementById('infoTingkatan');
-  if (infoEl) {
-    infoEl.textContent = tingkatan;
-    infoEl.style.color = 'var(--text)';
-    infoEl.style.fontWeight = '600';
-  }
-}
-
-function handleFoto(e) {
-  const file = e.target.files[0];
-  if (!file) return;
-  const reader = new FileReader();
-  reader.onload = (ev) => {
-    const preview = document.getElementById('previewFoto');
-    preview.src = ev.target.result;
-    preview.style.display = 'block';
-    document.getElementById('photoArea').style.display = 'none';
-  };
-  reader.readAsDataURL(file);
-}
-
-function clearFoto() {
-  document.getElementById('previewFoto').style.display = 'none';
-  document.getElementById('previewFoto').src = '';
-  document.getElementById('photoArea').style.display = 'block';
-  document.getElementById('fotoInput').value = '';
 }
 
 function getRadioVal(name) {
   const el = document.querySelector(`input[name="${name}"]:checked`);
   return el ? el.value : '';
-}
-
-async function uploadFotoToStorage(base64DataUrl, prefix) {
-  if (!base64DataUrl || !base64DataUrl.startsWith('data:')) return base64DataUrl;
-  const [meta, b64] = base64DataUrl.split(',');
-  const mime = meta.match(/:(.*?);/)[1];
-  const ext = mime.split('/')[1] || 'jpg';
-  const byteStr = atob(b64);
-  const arr = new Uint8Array(byteStr.length);
-  for (let i = 0; i < byteStr.length; i++) arr[i] = byteStr.charCodeAt(i);
-  const blob = new Blob([arr], { type: mime });
-  const timestamp = Date.now();
-  const rand = Math.random().toString(36).substr(2, 6);
-  const path = `${prefix}/${timestamp}_${rand}.${ext}`;
-  const { error } = await supabaseClient.storage.from('spmb-foto').upload(path, blob, { upsert: true });
-  if (error) throw error;
-  const { data } = supabaseClient.storage.from('spmb-foto').getPublicUrl(path);
-  return data.publicUrl;
 }
 
 async function saveSiswa() {
@@ -2189,22 +2089,27 @@ async function saveSiswa() {
   const namaLengkap = opt && opt.value ? (opt.getAttribute('data-nama') || '') : (DB.siswa.find(s=>s.id===_editSiswaId)||{}).namaLengkap || '';
   const tingkatan   = opt && opt.value ? (opt.getAttribute('data-tingkatan') || '') : (DB.siswa.find(s=>s.id===_editSiswaId)||{}).tingkatan || '';
 
-  const umur = document.getElementById('umur').value.trim();
-  const asalSekolah = document.getElementById('asalSekolah').value.trim();
   const jenisTest = getRadioVal('jenisTest');
   const bacaQuran = getRadioVal('bacaQuran');
-  const pengarah = getRadioVal('pengarah');
-  const kesiapan = getRadioVal('kesiapan');
+  const hafalan = getRadioVal('hafalan');
+  const hobi = document.getElementById('hobi').value.trim();
+  const citaCita = document.getElementById('citaCita').value.trim();
+  const kesehatan = nilaiAda('kesehatan');
+  const alergi = nilaiAda('alergi');
+  const trauma = nilaiAda('trauma');
 
-  if (!pesertaId && !namaLengkap) { showToast('Pilih nama peserta terlebih dahulu'); return; }
-  if (!namaLengkap) { showToast('Pilih nama peserta terlebih dahulu'); return; }
-  if (!tingkatan) { showToast('Tingkatan tidak valid, pilih peserta kembali'); return; }
-  if (!umur) { showToast('Umur wajib diisi'); return; }
-  if (!asalSekolah) { showToast('Asal sekolah wajib diisi'); return; }
-  if (!jenisTest) { showToast('Jenis test wajib dipilih'); return; }
-  if (!bacaQuran) { showToast('Kemampuan baca Qur\'an wajib dipilih'); return; }
-  if (!pengarah) { showToast('Yang mengarahkan wajib dipilih'); return; }
-  if (!kesiapan) { showToast('Kesiapan wajib dipilih'); return; }
+  if (adaYangKosong([
+    [namaLengkap, 'Pilih nama peserta terlebih dahulu'],
+    [tingkatan, 'Tingkatan tidak valid, pilih peserta kembali'],
+    [jenisTest, 'Jenis test wajib dipilih'],
+    [bacaQuran, "Kemampuan membaca Al-Qur'an wajib dipilih"],
+    [hafalan, "Kemampuan menghafal Al-Qur'an wajib dipilih"],
+    [hobi, 'Hobi wajib diisi'],
+    [citaCita, 'Cita-cita wajib diisi'],
+    [kesehatan, 'Riwayat penyakit wajib dipilih; bila ada, tulis rinciannya'],
+    [alergi, 'Alergi wajib dipilih; bila ada, tulis rinciannya'],
+    [trauma, 'Trauma wajib dipilih; bila ada, tulis rinciannya'],
+  ])) return;
 
   // Cek duplikat — jangan wawancara 1 siswa 2x (kecuali mode edit)
   if (!_editSiswaId) {
@@ -2212,31 +2117,30 @@ async function saveSiswa() {
     if (dup) { showToast(`${namaLengkap} sudah punya data wawancara!`); return; }
   }
 
-  const foto = document.getElementById('previewFoto').src;
   const halaqahRaw = getRadioVal('halaqah');
+  // Jawaban dari form versi lama (umur, asal sekolah, dll.) ikut dipertahankan
+  const lama = DB.siswa.find(s => s.id === _editSiswaId) || {};
 
   const obj = {
+    ...lama,
     id: _editSiswaId || (usingSupabase() ? pesertaId : genId()),
     pesertaId: pesertaId || '',
     namaLengkap,
     tingkatan,
-    umur,
-    tanggalLahir: document.getElementById('tanggalLahir').value,
-    asalSekolah,
     jenisTest,
     bacaQuran,
-    hafalan: getRadioVal('hafalan'),
-    detailHafalan: document.getElementById('detailHafalan').value,
-    pengarah,
-    pengarahLain: document.getElementById('pengarahLain').value,
-    kesiapan,
+    hafalan,
+    hobi,
+    citaCita,
+    kesehatan,
+    alergi,
+    trauma,
     catatanWawancara: document.getElementById('catatanWawancara').value,
-    foto: '',
     halaqah: halaqahRaw === 'Belum Ditentukan' ? '' : halaqahRaw,
     keputusan: getRadioVal('keputusan'),
-    namaPetugas: document.getElementById('namaPetugas').value,
-    tanggalWawancara: document.getElementById('tanggalWawancara').value,
-    createdAt: _editSiswaId ? (DB.siswa.find(s=>s.id===_editSiswaId)||{}).createdAt : new Date().toISOString(),
+    namaPetugas: lama.namaPetugas || currentUser?.email || '',
+    tanggalWawancara: lama.tanggalWawancara || hariIni(),
+    createdAt: lama.createdAt || new Date().toISOString(),
     updatedAt: new Date().toISOString()
   };
 
@@ -2253,6 +2157,7 @@ async function saveSiswa() {
     return;
   }
   DB.siswa = list;
+  if (!_editSiswaId) _jenisTestTerakhir = jenisTest;
   _editSiswaId = null;
   showToast(`Data wawancara ${namaLengkap} disimpan!`);
   showPage(isAdmin() ? 'siswa' : 'home');
@@ -2311,7 +2216,7 @@ function renderOrtuList() {
         return `
           <div class="peserta-item">
             <div class="peserta-avatar">
-              ${o.foto ? `<img src="${o.foto}" alt="foto">` : '<span class="material-symbols-outlined" style="font-size:22px;vertical-align:middle;line-height:1">family_restroom</span>'}
+              <span class="material-symbols-outlined" style="font-size:22px;vertical-align:middle;line-height:1">family_restroom</span>
             </div>
             <div class="peserta-info">
               <div class="peserta-name">${esc(o.namaOrtu || '—')}</div>
@@ -2382,16 +2287,8 @@ function editOrtu(id) {
 function renderOrtuForm() {
   const isEdit = !!_editOrtuId;
   const data = isEdit ? DB.ortu.find(o => o.id === _editOrtuId) || {} : {};
-  const siswaBelumPunya = DB.siswa.filter(s => {
-    // Show all if editing, otherwise filter those without ortu (but still show all for flexibility)
-    return true;
-  });
-
-  const sppOptions = [
-    { value: '800000', label: 'Rp 800.000/bulan' },
-    { value: '900000', label: 'Rp 900.000/bulan' },
-    { value: '1000000', label: 'Rp 1.000.000/bulan' },
-  ];
+  const pangkal = isEdit ? pangkalOrtu(data) : BIAYA.pangkal;
+  const sisaPangkal = pangkal - BIAYA.uangMuka;
 
   document.getElementById('main-content').innerHTML = `
     <div class="page-header">
@@ -2403,31 +2300,18 @@ function renderOrtuForm() {
       </div>
     </div>
 
-    <p class="required-note"><span>*</span> Wajib diisi</p>
+    <p class="required-note"><span>*</span> Wajib diisi · Tanggal wawancara otomatis: <strong>${formatTanggal(data.tanggalWawancara || hariIni())}</strong></p>
 
-    <!-- ISIAN UMUM -->
     <div class="card">
-      <div class="card-title"><span class="material-symbols-outlined" style="font-size:15px;vertical-align:middle;line-height:1">info</span> Informasi Umum</div>
-
-      <div class="form-group">
-        <label>Jenis Test <span class="req">*</span></label>
-        <div class="radio-group">
-          ${['Online','Offline'].map(j => `
-            <div class="radio-btn">
-              <input type="radio" name="jenisTestOrtu" id="jto_${j}" value="${j}" ${data.jenisTest===j?'checked':''}>
-              <label for="jto_${j}">${j === 'Online' ? '<span class="material-symbols-outlined" style="font-size:13px;vertical-align:middle;line-height:1">laptop</span> Online' : '<span class="material-symbols-outlined" style="font-size:13px;vertical-align:middle;line-height:1">edit_note</span> Offline'}</label>
-            </div>
-          `).join('')}
-        </div>
-      </div>
+      <div class="card-title">Siswa &amp; Wali</div>
 
       <div class="form-group">
         <label for="siswaSelect">Wali dari Siswa <span class="req">*</span></label>
         ${DB.peserta.length > 0 ? `
           <select id="siswaSelect" onchange="onSiswaSelectChange()">
             <option value="">-- Pilih Nama Siswa --</option>
-            <option value="__manual__" ${data.siswaId===null&&data.namaSiswaManual?'selected':''}>Input Manual (siswa belum terdaftar)</option>
-            ${DB.peserta.map(p => `
+            ${usingSupabase() ? '' : `<option value="__manual__" ${data.siswaId===null&&data.namaSiswaManual?'selected':''}>Input Manual (siswa belum terdaftar)</option>`}
+            ${DB.peserta.filter(p => data.siswaId === p.id || !DB.ortu.some(o => o.siswaId === p.id)).map(p => `
               <option value="${esc(p.id)}" ${data.siswaId===p.id||data.pesertaId===p.id?'selected':''}>${esc(p.nama)} — ${esc(p.tingkatan)}</option>
             `).join('')}
           </select>
@@ -2439,7 +2323,7 @@ function renderOrtuForm() {
         `}
       </div>
 
-      <div id="manualSiswaArea" style="${(data.siswaId===null&&data.namaSiswaManual)||DB.peserta.length===0?'':'display:none'}">
+      <div id="manualSiswaArea" style="${(data.siswaId===null&&data.namaSiswaManual)||(DB.peserta.length===0&&!usingSupabase())?'':'display:none'}">
         <div class="form-group">
           <label for="namaSiswaManual">Nama Siswa (Manual) <span class="req">*</span></label>
           <input type="text" id="namaSiswaManual" placeholder="Nama lengkap siswa" value="${data.namaSiswaManual||''}">
@@ -2452,17 +2336,11 @@ function renderOrtuForm() {
           </select>
         </div>
       </div>
-    </div>
-
-    <!-- DATA ORTU -->
-    <div class="card">
-      <div class="card-title"><span class="material-symbols-outlined" style="font-size:15px;vertical-align:middle;line-height:1">family_restroom</span> Data Orang Tua / Wali</div>
 
       <div class="form-group">
         <label for="namaOrtu">Nama Orang Tua / Wali <span class="req">*</span></label>
-        <input type="text" id="namaOrtu" placeholder="Nama lengkap ortu/wali" value="${data.namaOrtu||''}">
+        <input type="text" id="namaOrtu" value="${esc(data.namaOrtu)}">
       </div>
-
       <div class="form-group">
         <label for="hubunganOrtu">Hubungan dengan Siswa <span class="req">*</span></label>
         <select id="hubunganOrtu">
@@ -2472,223 +2350,61 @@ function renderOrtuForm() {
           `).join('')}
         </select>
       </div>
-
       <div class="form-group">
         <label for="noHpOrtu">No. HP / WA <span class="hint">(opsional)</span></label>
-        <input type="text" id="noHpOrtu" placeholder="08xxxxxxxxxx" value="${data.noHpOrtu||''}">
+        <input type="text" id="noHpOrtu" inputmode="tel" value="${esc(data.noHpOrtu)}">
       </div>
-
-      <div class="form-group">
-        <label for="alamatOrtu">Alamat <span class="hint">(opsional)</span></label>
-        <textarea id="alamatOrtu" placeholder="Alamat lengkap">${data.alamatOrtu||''}</textarea>
-      </div>
+      ${pilihan('Jenis Test', 'jenisTestOrtu', ['Online','Offline'], data.jenisTest || _jenisTestTerakhir)}
     </div>
 
-    <!-- WAWANCARA PENDIDIKAN -->
     <div class="card">
-      <div class="card-title"><span class="material-symbols-outlined" style="font-size:15px;vertical-align:middle;line-height:1">school</span> Wawancara Sistem Pendidikan</div>
-
-      <div class="form-group">
-        <label>Mengetahui Ponpes Dari <span class="req">*</span></label>
-        <div class="radio-group">
-          ${['Media Sosial','Teman/Keluarga','Brosur/Pamflet','Alumni','Guru/Ustadz','Lainnya'].map(v => `
-            <div class="radio-btn">
-              <input type="radio" name="sumberInfo" id="si_${v.replace(/[^a-z]/gi,'_')}" value="${v}" ${data.sumberInfo===v?'checked':''}>
-              <label for="si_${v.replace(/[^a-z]/gi,'_')}">${v}</label>
-            </div>
-          `).join('')}
-        </div>
-      </div>
-
-      <div class="form-group">
-        <label for="sumberInfoLain">Keterangan <span class="hint">(jika Lainnya)</span></label>
-        <input type="text" id="sumberInfoLain" placeholder="Sebutkan..." value="${data.sumberInfoLain||''}">
-      </div>
-
-      <div class="form-group">
-        <label>Yang Mengarahkan Anak Masuk Ponpes <span class="req">*</span></label>
-        <div class="radio-group">
-          ${['Orang Tua Sendiri','Guru/Ustadz','Keinginan Anak','Keluarga','Lainnya'].map(v => `
-            <div class="radio-btn">
-              <input type="radio" name="pengarahOrtu" id="po_${v.replace(/[^a-z]/gi,'_')}" value="${v}" ${data.pengarahOrtu===v?'checked':''}>
-              <label for="po_${v.replace(/[^a-z]/gi,'_')}">${v}</label>
-            </div>
-          `).join('')}
-        </div>
-      </div>
-
-      <div class="form-group">
-        <label>Siap dengan Keputusan Terkait Pendidikan Ponpes? <span class="req">*</span></label>
-        <div class="radio-group">
-          ${['Siap Sepenuhnya','Siap dengan Catatan','Perlu Diskusi Lebih Lanjut'].map(v => `
-            <div class="radio-btn">
-              <input type="radio" name="siapKeputusan" id="sk_${v.replace(/[^a-z]/gi,'_')}" value="${v}" ${data.siapKeputusan===v?'checked':''}>
-              <label for="sk_${v.replace(/[^a-z]/gi,'_')}">${v}</label>
-            </div>
-          `).join('')}
-        </div>
-      </div>
-
-      <div class="form-group">
-        <label>Siap Bekerjasama dalam Sanksi dan Reward? <span class="req">*</span></label>
-        <div class="radio-group">
-          ${['Ya, Sangat Siap','Ya, dengan Syarat Tertentu','Perlu Penjelasan Lebih'].map(v => `
-            <div class="radio-btn">
-              <input type="radio" name="kerjasamaSanksi" id="ks2_${v.replace(/[^a-z]/gi,'_')}" value="${v}" ${data.kerjasamaSanksi===v?'checked':''}>
-              <label for="ks2_${v.replace(/[^a-z]/gi,'_')}">${v}</label>
-            </div>
-          `).join('')}
-        </div>
-      </div>
-
-      <div class="form-group">
-        <label for="catatanPendidikan">Catatan Wawancara Pendidikan <span class="hint">(opsional)</span></label>
-        <textarea id="catatanPendidikan" placeholder="Catatan tambahan...">${data.catatanPendidikan||''}</textarea>
-      </div>
+      <div class="card-title">Kesehatan Anak</div>
+      ${pertanyaanKesehatan('Anak', [data.kesehatanAnak, data.alergiAnak, data.traumaAnak])}
     </div>
 
-    <!-- WAWANCARA PEMBIAYAAN -->
     <div class="card">
-      <div class="card-title"><span class="material-symbols-outlined" style="font-size:15px;vertical-align:middle;line-height:1">payments</span> Wawancara Administrasi Pembiayaan</div>
-
-      <div class="alert alert-info">
-        <span><span class="material-symbols-outlined" style="font-size:15px;vertical-align:middle;line-height:1;color:inherit;flex-shrink:0">info</span></span>
-        <span>Informasikan rincian biaya kepada orang tua/wali sebelum mengisi bagian ini.</span>
-      </div>
-
-      <div class="form-group">
-        <label>Uang Pendaftaran</label>
-        <div style="padding:10px 12px; background:var(--bg-input); border-radius:var(--radius-sm); border:1px solid var(--border)">
-          <strong>Rp 150.000</strong> <span class="text-muted text-small">(tetap, tidak dapat diangsur)</span>
-        </div>
-      </div>
-
-      <div class="form-group">
-        <label>Uang Pangkal</label>
-        <div style="padding:10px 12px; background:var(--bg-input); border-radius:var(--radius-sm); border:1px solid var(--border)">
-          <strong>Rp 5.000.000</strong>
-          <div class="text-small text-muted mt-2">· Angsuran 1: <strong>Rp 3.000.000</strong></div>
-          <div class="text-small text-muted">· Angsuran 2: <strong>Rp 2.000.000</strong> (batas: akhir semester 1 kelas 7)</div>
-        </div>
-      </div>
-
-      <div class="form-group">
-        <label>Pilihan Pembayaran Pangkal <span class="req">*</span></label>
-        <div class="radio-group">
-          ${[
-            {v:'Lunas', l:'Lunas (Rp 5.000.000)'},
-            {v:'Angsur', l:'Diangsur (Rp 3jt + Rp 2jt)'}
-          ].map(opt => `
-            <div class="radio-btn">
-              <input type="radio" name="pembayaranPangkal" id="pp_${opt.v}" value="${opt.v}" ${data.pembayaranPangkal===opt.v?'checked':''}>
-              <label for="pp_${opt.v}">${opt.l}</label>
-            </div>
-          `).join('')}
-        </div>
-      </div>
-
-      <div class="form-group">
-        <label>Pilihan SPP per Bulan <span class="req">*</span></label>
-        <div class="radio-group">
-          ${sppOptions.map(opt => `
-            <div class="radio-btn">
-              <input type="radio" name="spp" id="spp_${opt.value}" value="${opt.value}" ${data.spp===opt.value?'checked':''}>
-              <label for="spp_${opt.value}">${opt.label}</label>
-            </div>
-          `).join('')}
-        </div>
-      </div>
-
-      <div class="form-group">
-        <label for="catatanPembiayaan">Catatan Pembiayaan <span class="hint">(opsional)</span></label>
-        <textarea id="catatanPembiayaan" placeholder="Kesepakatan atau catatan khusus...">${data.catatanPembiayaan||''}</textarea>
-      </div>
+      <div class="card-title">Komitmen dengan Aturan</div>
+      ${pilihan('Siap mengikuti aturan pondok, termasuk sanksi dan reward?', 'kerjasamaSanksi', ['Ya, Sangat Siap','Ya, dengan Syarat Tertentu','Perlu Penjelasan Lebih'], data.kerjasamaSanksi)}
     </div>
 
-    <!-- FOTO -->
     <div class="card">
-      <div class="card-title"><span class="material-symbols-outlined" style="font-size:15px;vertical-align:middle;line-height:1">photo_camera</span> Foto Dokumentasi</div>
-      <img id="previewFotoOrtu" class="photo-preview" src="${data.foto||''}" style="${data.foto?'display:block':''}">
-      <div class="photo-area" id="photoAreaOrtu" ${data.foto?'style="display:none"':''}>
-        <div class="photo-icon"><span class="material-symbols-outlined" style="font-size:40px;vertical-align:middle;line-height:1">add_a_photo</span></div>
-        <p>Ketuk untuk pilih atau ambil foto</p>
-      </div>
-      <input type="file" id="fotoInputOrtu" accept="image/*" capture="environment" style="display:none" onchange="handleFotoOrtu(event)">
-      <div class="photo-btns mt-2">
-        <button class="btn btn-outline btn-sm" onclick="document.getElementById('fotoInputOrtu').click()"><span class="material-symbols-outlined" style="font-size:14px;vertical-align:middle;line-height:1">upload</span> Upload / Kamera</button>
-        ${data.foto ? `<button class="btn btn-outline btn-sm" onclick="clearFotoOrtu()"><span class="material-symbols-outlined" style="font-size:14px;vertical-align:middle;line-height:1">delete</span> Hapus Foto</button>` : ''}
-      </div>
+      <div class="card-title">Administrasi Pembayaran</div>
+      <dl class="biaya">
+        <div><dt>Pendaftaran</dt><dd>${formatRupiah(BIAYA.pendaftaran)}</dd></div>
+        <div><dt>Uang pangkal</dt><dd>${formatRupiah(pangkal)}</dd>
+          <small>Bisa diangsur selama satu semester awal, dengan uang muka ${formatRupiah(BIAYA.uangMuka)} sebelum ${formatTanggal(BIAYA.batasUangMuka)}.</small></div>
+        <div><dt>Buku &amp; perlengkapan semester 1 kelas 7</dt><dd>Nominal menyusul</dd></div>
+      </dl>
+      ${pilihan('Pembayaran Uang Pangkal', 'pembayaranPangkal', [
+        ['Lunas', `Lunas ${formatRupiah(pangkal)}`],
+        ['Angsur', `Uang muka ${formatRupiah(BIAYA.uangMuka)}, sisa ${formatRupiah(sisaPangkal)} diangsur`],
+      ], data.pembayaranPangkal)}
+      ${pilihan('SPP per Bulan', 'spp', daftarSpp(data.spp ? [data] : []).map(n => [String(n), formatRupiah(n)]), data.spp)}
+      <p class="text-small text-muted" style="margin:-8px 0 18px">Semua pilihan SPP mendapat pelayanan yang sama.</p>
+      ${pilihan('Uang Buku & Perlengkapan', 'uangBuku', ['Bersedia','Perlu Diskusi'], data.uangBuku, false)}
     </div>
 
-    <!-- HASIL & KEPUTUSAN -->
     <div class="card">
-      <div class="card-title"><span class="material-symbols-outlined" style="font-size:15px;vertical-align:middle;line-height:1">task_alt</span> Lembar Persetujuan</div>
-
+      <div class="card-title">Hasil</div>
+      ${pilihan('Status Persetujuan', 'statusPersetujuan', ['Setuju','Setuju Bersyarat','Menolak','Menunggu'], data.statusPersetujuan || 'Menunggu')}
       <div class="form-group">
-        <label for="namaPetugasOrtu">Nama Petugas Wawancara</label>
-        <input type="text" id="namaPetugasOrtu" placeholder="Nama petugas" value="${data.namaPetugas||''}">
-      </div>
-
-      <div class="form-group">
-        <label for="tanggalWawancaraOrtu">Tanggal Wawancara</label>
-        <input type="date" id="tanggalWawancaraOrtu" value="${data.tanggalWawancara||new Date().toISOString().split('T')[0]}">
-      </div>
-
-      <div class="form-group">
-        <label>Status Persetujuan</label>
-        <div class="radio-group">
-          ${['Setuju','Setuju Bersyarat','Menolak','Menunggu'].map(v => `
-            <div class="radio-btn">
-              <input type="radio" name="statusPersetujuan" id="sp_${v.replace(' ','_')}" value="${v}" ${data.statusPersetujuan===v||(!data.statusPersetujuan&&v==='Menunggu')?'checked':''}>
-              <label for="sp_${v.replace(' ','_')}">${v}</label>
-            </div>
-          `).join('')}
-        </div>
+        <label for="catatanPembiayaan">Catatan <span class="hint">(opsional)</span></label>
+        <textarea id="catatanPembiayaan">${esc(data.catatanPembiayaan)}</textarea>
       </div>
     </div>
 
-    <!-- ACTION BUTTONS -->
-    <div style="display:flex; flex-direction:column; gap:10px; margin-top:4px">
-      <button class="btn btn-primary btn-full" onclick="saveOrtu()">
-        <span class="material-symbols-outlined" style="font-size:15px;vertical-align:middle;line-height:1">save</span> ${isEdit ? 'Simpan Perubahan' : 'Simpan Data Ortu/Wali'}
-      </button>
-      <button class="btn btn-outline btn-full" onclick="_editOrtuId=null; showPage(isAdmin() ? 'ortu' : 'home')">Batal</button>
-    </div>
+    ${tombolForm('saveOrtu()', "_editOrtuId=null; showPage(isAdmin() ? 'ortu' : 'home')")}
   `;
-
-  document.getElementById('photoAreaOrtu').addEventListener('click', () => {
-    document.getElementById('fotoInputOrtu').click();
-  });
 }
 
 function onSiswaSelectChange() {
   const val = document.getElementById('siswaSelect').value;
   const manualArea = document.getElementById('manualSiswaArea');
-  if (val === '__manual__' || val === '') {
+  if (val === '__manual__') {
     manualArea.style.display = '';
   } else {
     manualArea.style.display = 'none';
   }
-}
-
-function handleFotoOrtu(e) {
-  const file = e.target.files[0];
-  if (!file) return;
-  const reader = new FileReader();
-  reader.onload = (ev) => {
-    const preview = document.getElementById('previewFotoOrtu');
-    preview.src = ev.target.result;
-    preview.style.display = 'block';
-    document.getElementById('photoAreaOrtu').style.display = 'none';
-  };
-  reader.readAsDataURL(file);
-}
-
-function clearFotoOrtu() {
-  document.getElementById('previewFotoOrtu').style.display = 'none';
-  document.getElementById('previewFotoOrtu').src = '';
-  document.getElementById('photoAreaOrtu').style.display = 'block';
-  document.getElementById('fotoInputOrtu').value = '';
 }
 
 async function saveOrtu() {
@@ -2696,22 +2412,25 @@ async function saveOrtu() {
   const namaOrtu = document.getElementById('namaOrtu').value.trim();
   const hubunganOrtu = document.getElementById('hubunganOrtu').value;
   const jenisTest = getRadioVal('jenisTestOrtu');
-  const sumberInfo = getRadioVal('sumberInfo');
-  const pengarahOrtu = getRadioVal('pengarahOrtu');
-  const siapKeputusan = getRadioVal('siapKeputusan');
+  const kesehatanAnak = nilaiAda('kesehatanAnak');
+  const alergiAnak = nilaiAda('alergiAnak');
+  const traumaAnak = nilaiAda('traumaAnak');
   const kerjasamaSanksi = getRadioVal('kerjasamaSanksi');
   const pembayaranPangkal = getRadioVal('pembayaranPangkal');
   const spp = getRadioVal('spp');
 
-  if (!jenisTest) { showToast('Jenis test wajib dipilih'); return; }
-  if (!namaOrtu) { showToast('Nama ortu/wali wajib diisi'); return; }
-  if (!hubunganOrtu) { showToast('Hubungan wajib dipilih'); return; }
-  if (!sumberInfo) { showToast('Sumber info ponpes wajib dipilih'); return; }
-  if (!pengarahOrtu) { showToast('Yang mengarahkan wajib dipilih'); return; }
-  if (!siapKeputusan) { showToast('Kesiapan keputusan wajib dipilih'); return; }
-  if (!kerjasamaSanksi) { showToast('Kerjasama sanksi/reward wajib dipilih'); return; }
-  if (!pembayaranPangkal) { showToast('Pilihan pembayaran pangkal wajib dipilih'); return; }
-  if (!spp) { showToast('Pilihan SPP wajib dipilih'); return; }
+  if (adaYangKosong([
+    [siswaSelect, 'Pilih nama siswa terlebih dahulu'],
+    [namaOrtu, 'Nama ortu/wali wajib diisi'],
+    [hubunganOrtu, 'Hubungan wajib dipilih'],
+    [jenisTest, 'Jenis test wajib dipilih'],
+    [kesehatanAnak, 'Riwayat penyakit wajib dipilih; bila ada, tulis rinciannya'],
+    [alergiAnak, 'Alergi wajib dipilih; bila ada, tulis rinciannya'],
+    [traumaAnak, 'Trauma wajib dipilih; bila ada, tulis rinciannya'],
+    [kerjasamaSanksi, 'Komitmen dengan aturan wajib dipilih'],
+    [pembayaranPangkal, 'Pembayaran uang pangkal wajib dipilih'],
+    [spp, 'Pilihan SPP wajib dipilih'],
+  ])) return;
 
   let linkedSiswaId = null;
   let namaSiswaManual = '';
@@ -2725,9 +2444,11 @@ async function saveOrtu() {
     if (!namaSiswaManual) { showToast('Nama siswa manual wajib diisi'); return; }
   }
 
-  const foto = document.getElementById('previewFotoOrtu').src;
+  // Jawaban dari form versi lama (alamat, sumber info, dll.) ikut dipertahankan
+  const lama = DB.ortu.find(o => o.id === _editOrtuId) || {};
 
   const obj = {
+    ...lama,
     id: _editOrtuId || (usingSupabase() ? linkedSiswaId : genId()),
     jenisTest,
     siswaId: linkedSiswaId,
@@ -2735,22 +2456,20 @@ async function saveOrtu() {
     tingkatanManual,
     namaOrtu,
     hubunganOrtu,
-    noHpOrtu: document.getElementById('noHpOrtu').value,
-    alamatOrtu: document.getElementById('alamatOrtu').value,
-    sumberInfo,
-    sumberInfoLain: document.getElementById('sumberInfoLain').value,
-    pengarahOrtu,
-    siapKeputusan,
+    noHpOrtu: document.getElementById('noHpOrtu').value.trim(),
+    kesehatanAnak,
+    alergiAnak,
+    traumaAnak,
     kerjasamaSanksi,
-    catatanPendidikan: document.getElementById('catatanPendidikan').value,
+    uangPangkal: _editOrtuId ? pangkalOrtu(lama) : BIAYA.pangkal,
     pembayaranPangkal,
     spp,
+    uangBuku: getRadioVal('uangBuku'),
     catatanPembiayaan: document.getElementById('catatanPembiayaan').value,
-    foto: '',
-    namaPetugas: document.getElementById('namaPetugasOrtu').value,
-    tanggalWawancara: document.getElementById('tanggalWawancaraOrtu').value,
+    namaPetugas: lama.namaPetugas || currentUser?.email || '',
+    tanggalWawancara: lama.tanggalWawancara || hariIni(),
     statusPersetujuan: getRadioVal('statusPersetujuan'),
-    createdAt: _editOrtuId ? (DB.ortu.find(o=>o.id===_editOrtuId)||{}).createdAt : new Date().toISOString(),
+    createdAt: lama.createdAt || new Date().toISOString(),
     updatedAt: new Date().toISOString()
   };
 
@@ -2767,6 +2486,7 @@ async function saveOrtu() {
     return;
   }
   DB.ortu = list;
+  if (!_editOrtuId) _jenisTestTerakhir = jenisTest;
   _editOrtuId = null;
   showToast(`Data ortu/wali disimpan!`);
   showPage(isAdmin() ? 'ortu' : 'home');
@@ -2927,7 +2647,7 @@ function renderRekap() {
         <table class="rekap-table">
           <thead><tr><th>Nominal SPP</th><th>Jumlah</th></tr></thead>
           <tbody>
-            ${[800000,900000,1000000].map(s => `
+            ${daftarSpp(ortu).map(s => `
               <tr><td>${formatRupiah(s)}/bulan</td><td><strong>${sppCount[String(s)]||0}</strong></td></tr>
             `).join('')}
           </tbody>
@@ -2962,7 +2682,7 @@ function renderRekap() {
             return `
               <div class="peserta-item">
                 <div class="peserta-avatar">
-                  ${s.foto ? `<img src="${s.foto}" alt="foto">` : '<span class="material-symbols-outlined" style="font-size:22px;vertical-align:middle;line-height:1">person</span>'}
+                  <span class="material-symbols-outlined" style="font-size:22px;vertical-align:middle;line-height:1">person</span>
                 </div>
                 <div class="peserta-info">
                   <div class="peserta-name">${esc(s.namaLengkap || '—')}</div>
@@ -2972,8 +2692,8 @@ function renderRekap() {
                     ${hasOrtu ? `<span class="linked-badge"><span class="material-symbols-outlined" style="font-size:15px">check</span> Ortu</span>` : `<span class="unlinked-badge"><span class="material-symbols-outlined" style="font-size:15px">priority_high</span> Ortu</span>`}
                   </div>
                   <div class="peserta-meta" style="margin-top:2px">
-                    <span>${esc(s.asalSekolah || '—')}</span>
-                    ${s.halaqah ? `<span>· Halaqah ${esc(s.halaqah)}</span>` : ''}
+                    ${s.asalSekolah ? `<span>${esc(s.asalSekolah)}</span>` : ''}
+                    ${s.halaqah ? `<span>Halaqah ${esc(s.halaqah)}</span>` : ''}
                   </div>
                 </div>
                 <div class="peserta-actions">
@@ -3016,7 +2736,6 @@ function printSiswa(id) {
         <p style="font-size:11px; color:#555; margin:4px 0 0">LEMBAR HASIL WAWANCARA SISWA — SPMB 2026/2027</p>
       </div>
 
-      ${s.foto ? `<img src="${s.foto}" style="width:100px;height:120px;object-fit:cover;border:1px solid #ccc;float:right;margin:0 0 8px 12px;border-radius:4px">` : ''}
 
       <div style="margin-bottom:12px">
         <h3 style="font-size:12px;font-weight:700;text-transform:uppercase;color:#1a5c3a;border-bottom:1px solid #ddd;padding-bottom:4px;margin-bottom:8px">A. Informasi Umum</h3>
@@ -3028,17 +2747,22 @@ function printSiswa(id) {
       <div style="clear:both; margin-bottom:12px">
         <h3 style="font-size:12px;font-weight:700;text-transform:uppercase;color:#1a5c3a;border-bottom:1px solid #ddd;padding-bottom:4px;margin-bottom:8px">B. Biodata Siswa</h3>
         <div style="display:flex;margin-bottom:4px"><div style="width:180px;color:#555">Nama Lengkap</div><div style="font-weight:600">${s.namaLengkap}</div></div>
-        <div style="display:flex;margin-bottom:4px"><div style="width:180px;color:#555">Umur</div><div>${s.umur} Tahun</div></div>
+        ${s.umur ? `<div style="display:flex;margin-bottom:4px"><div style="width:180px;color:#555">Umur</div><div>${s.umur} Tahun</div></div>` : ''}
         ${s.tanggalLahir ? `<div style="display:flex;margin-bottom:4px"><div style="width:180px;color:#555">Tanggal Lahir</div><div>${formatTanggal(s.tanggalLahir)}</div></div>` : ''}
-        <div style="display:flex;margin-bottom:4px"><div style="width:180px;color:#555">Asal Sekolah</div><div>${s.asalSekolah}</div></div>
+        ${s.asalSekolah ? `<div style="display:flex;margin-bottom:4px"><div style="width:180px;color:#555">Asal Sekolah</div><div>${esc(s.asalSekolah)}</div></div>` : ''}
       </div>
 
       <div style="margin-bottom:12px">
         <h3 style="font-size:12px;font-weight:700;text-transform:uppercase;color:#1a5c3a;border-bottom:1px solid #ddd;padding-bottom:4px;margin-bottom:8px">C. Hasil Wawancara</h3>
         <div style="display:flex;margin-bottom:4px"><div style="width:180px;color:#555">Bacaan Al-Qur'an</div><div style="font-weight:600">${s.bacaQuran||'—'}</div></div>
         <div style="display:flex;margin-bottom:4px"><div style="width:180px;color:#555">Hafalan Al-Qur'an</div><div>${s.hafalan||'Belum Ada'}${s.detailHafalan?` (${s.detailHafalan})`:''}</div></div>
-        <div style="display:flex;margin-bottom:4px"><div style="width:180px;color:#555">Diarahkan Oleh</div><div>${s.pengarah||'—'}${s.pengarahLain?` — ${s.pengarahLain}`:''}</div></div>
-        <div style="display:flex;margin-bottom:4px"><div style="width:180px;color:#555">Kesiapan Kegiatan</div><div style="font-weight:600">${s.kesiapan||'—'}</div></div>
+        ${s.pengarah ? `<div style="display:flex;margin-bottom:4px"><div style="width:180px;color:#555">Diarahkan Oleh</div><div>${esc(s.pengarah)}${s.pengarahLain?` — ${esc(s.pengarahLain)}`:''}</div></div>` : ''}
+        ${s.kesiapan ? `<div style="display:flex;margin-bottom:4px"><div style="width:180px;color:#555">Kesiapan Kegiatan</div><div>${esc(s.kesiapan)}</div></div>` : ''}
+        <div style="display:flex;margin-bottom:4px"><div style="width:180px;color:#555">Hobi</div><div>${esc(s.hobi||'—')}</div></div>
+        <div style="display:flex;margin-bottom:4px"><div style="width:180px;color:#555">Cita-cita</div><div>${esc(s.citaCita||'—')}</div></div>
+        <div style="display:flex;margin-bottom:4px"><div style="width:180px;color:#555">Riwayat Penyakit</div><div>${esc(s.kesehatan||'—')}</div></div>
+        <div style="display:flex;margin-bottom:4px"><div style="width:180px;color:#555">Alergi</div><div>${esc(s.alergi||'—')}</div></div>
+        <div style="display:flex;margin-bottom:4px"><div style="width:180px;color:#555">Trauma</div><div>${esc(s.trauma||'—')}</div></div>
         ${s.catatanWawancara ? `<div style="margin-top:6px;padding:8px;background:#f5f5f5;border-radius:4px;font-size:11px;color:#444"><strong>Catatan:</strong> ${s.catatanWawancara}</div>` : ''}
       </div>
 
@@ -3096,7 +2820,6 @@ function printOrtu(id) {
         <p style="font-size:11px;color:#555;margin:4px 0 0">LEMBAR PERSETUJUAN ORANG TUA / WALI SANTRI — SPMB 2026/2027</p>
       </div>
 
-      ${o.foto ? `<img src="${o.foto}" style="width:100px;height:120px;object-fit:cover;border:1px solid #ccc;float:right;margin:0 0 8px 12px;border-radius:4px">` : ''}
 
       <div style="margin-bottom:12px">
         <h3 style="font-size:12px;font-weight:700;text-transform:uppercase;color:#1a5c3a;border-bottom:1px solid #ddd;padding-bottom:4px;margin-bottom:8px">A. Data Siswa</h3>
@@ -3115,19 +2838,23 @@ function printOrtu(id) {
       </div>
 
       <div style="margin-bottom:12px">
-        <h3 style="font-size:12px;font-weight:700;text-transform:uppercase;color:#1a5c3a;border-bottom:1px solid #ddd;padding-bottom:4px;margin-bottom:8px">C. Hasil Wawancara Pendidikan</h3>
-        <div style="display:flex;margin-bottom:4px"><div style="width:180px;color:#555">Mengetahui Ponpes Dari</div><div>${o.sumberInfo||'—'}${o.sumberInfoLain?` — ${o.sumberInfoLain}`:''}</div></div>
-        <div style="display:flex;margin-bottom:4px"><div style="width:180px;color:#555">Diarahkan Oleh</div><div>${o.pengarahOrtu||'—'}</div></div>
-        <div style="display:flex;margin-bottom:4px"><div style="width:180px;color:#555">Siap Keputusan Ponpes</div><div style="font-weight:600">${o.siapKeputusan||'—'}</div></div>
-        <div style="display:flex;margin-bottom:4px"><div style="width:180px;color:#555">Kerjasama Sanksi/Reward</div><div style="font-weight:600">${o.kerjasamaSanksi||'—'}</div></div>
+        <h3 style="font-size:12px;font-weight:700;text-transform:uppercase;color:#1a5c3a;border-bottom:1px solid #ddd;padding-bottom:4px;margin-bottom:8px">C. Kesehatan Anak & Komitmen</h3>
+        <div style="display:flex;margin-bottom:4px"><div style="width:180px;color:#555">Riwayat Penyakit</div><div>${esc(o.kesehatanAnak||'—')}</div></div>
+        <div style="display:flex;margin-bottom:4px"><div style="width:180px;color:#555">Alergi</div><div>${esc(o.alergiAnak||'—')}</div></div>
+        <div style="display:flex;margin-bottom:4px"><div style="width:180px;color:#555">Trauma</div><div>${esc(o.traumaAnak||'—')}</div></div>
+        ${o.sumberInfo ? `<div style="display:flex;margin-bottom:4px"><div style="width:180px;color:#555">Mengetahui Ponpes Dari</div><div>${esc(o.sumberInfo)}${o.sumberInfoLain?` — ${esc(o.sumberInfoLain)}`:''}</div></div>` : ''}
+        ${o.pengarahOrtu ? `<div style="display:flex;margin-bottom:4px"><div style="width:180px;color:#555">Diarahkan Oleh</div><div>${esc(o.pengarahOrtu)}</div></div>` : ''}
+        ${o.siapKeputusan ? `<div style="display:flex;margin-bottom:4px"><div style="width:180px;color:#555">Siap Keputusan Ponpes</div><div>${esc(o.siapKeputusan)}</div></div>` : ''}
+        <div style="display:flex;margin-bottom:4px"><div style="width:180px;color:#555">Komitmen dengan Aturan</div><div style="font-weight:600">${esc(o.kerjasamaSanksi||'—')}</div></div>
         ${o.catatanPendidikan ? `<div style="margin-top:6px;padding:8px;background:#f5f5f5;border-radius:4px;font-size:11px"><strong>Catatan:</strong> ${o.catatanPendidikan}</div>` : ''}
       </div>
 
       <div style="margin-bottom:16px;padding:12px;background:#fffbeb;border:1px solid #fde68a;border-radius:6px">
         <h3 style="font-size:12px;font-weight:700;text-transform:uppercase;color:#d97706;margin-bottom:8px">D. Kesepakatan Pembiayaan</h3>
-        <div style="display:flex;margin-bottom:4px"><div style="width:180px;color:#555">Uang Pendaftaran</div><div style="font-weight:600">Rp 150.000</div></div>
-        <div style="display:flex;margin-bottom:4px"><div style="width:180px;color:#555">Uang Pangkal</div><div style="font-weight:600">Rp 5.000.000 (${o.pembayaranPangkal==='Lunas'?'Dibayar Lunas':'Diangsur: Rp 3jt + Rp 2jt'})</div></div>
+        <div style="display:flex;margin-bottom:4px"><div style="width:180px;color:#555">Uang Pendaftaran</div><div style="font-weight:600">${formatRupiah(BIAYA.pendaftaran)}</div></div>
+        <div style="display:flex;margin-bottom:4px"><div style="width:180px;color:#555">Uang Pangkal</div><div style="font-weight:600">${formatRupiah(pangkalOrtu(o))} (${o.pembayaranPangkal==='Lunas' ? 'Dibayar Lunas' : `Uang muka ${formatRupiah(BIAYA.uangMuka)}${o.uangPangkal === BIAYA.pangkal ? ` sebelum ${formatTanggal(BIAYA.batasUangMuka)}` : ''}, sisa ${formatRupiah(pangkalOrtu(o) - BIAYA.uangMuka)} diangsur`})</div></div>
         <div style="display:flex;margin-bottom:4px"><div style="width:180px;color:#555">SPP per Bulan</div><div style="font-weight:600">${o.spp ? formatRupiah(o.spp) : '—'}</div></div>
+        ${o.uangBuku ? `<div style="display:flex;margin-bottom:4px"><div style="width:180px;color:#555">Buku & Perlengkapan</div><div>${esc(o.uangBuku)}</div></div>` : ''}
         ${o.catatanPembiayaan ? `<div style="margin-top:6px;font-size:11px"><strong>Catatan:</strong> ${o.catatanPembiayaan}</div>` : ''}
       </div>
 
@@ -3175,7 +2902,7 @@ function printRekap() {
             <th style="padding:6px 8px;text-align:left">#</th>
             <th style="padding:6px 8px;text-align:left">Nama Siswa</th>
             <th style="padding:6px 8px;text-align:left">Tingkatan</th>
-            <th style="padding:6px 8px;text-align:left">Asal Sekolah</th>
+            <th style="padding:6px 8px;text-align:left">Baca Al-Qur'an</th>
             <th style="padding:6px 8px;text-align:center">Halaqah</th>
             <th style="padding:6px 8px;text-align:center">Keputusan</th>
             <th style="padding:6px 8px;text-align:center">SPP</th>
@@ -3188,7 +2915,7 @@ function printRekap() {
               <td style="padding:5px 8px">${i+1}</td>
               <td style="padding:5px 8px;font-weight:500">${s.namaLengkap}</td>
               <td style="padding:5px 8px">${s.tingkatan}</td>
-              <td style="padding:5px 8px">${s.asalSekolah||'—'}</td>
+              <td style="padding:5px 8px">${esc(s.bacaQuran||'—')}</td>
               <td style="padding:5px 8px;text-align:center">${s.halaqah||'—'}</td>
               <td style="padding:5px 8px;text-align:center">${s.keputusan||'Menunggu'}</td>
               <td style="padding:5px 8px;text-align:center">${ortuData&&ortuData.spp?formatRupiah(ortuData.spp):'—'}</td>
@@ -3247,7 +2974,7 @@ function importData(e) {
         `File berisi ${jmlPeserta} database peserta, ${data.siswa.length} data wawancara siswa, dan ${data.ortu.length} data ortu. Data saat ini akan ditimpa. Lanjutkan?`,
         async () => {
           if (usingSupabase()) {
-            showToast('⏳ Menyimpan ke Supabase...', 2000);
+            showToast('Menyimpan ke Supabase...', 2000);
             try {
               if (data.peserta && data.peserta.length) await upsertPesertaBulkRemote(data.peserta);
               if (data.siswa && data.siswa.length) await upsertSiswaBulkRemote(data.siswa);
@@ -3293,7 +3020,8 @@ async function exportExcel() {
     'Asal Sekolah','Baca Al-Quran','Hafalan','Detail Hafalan',
     'Yang Mengarahkan','Ket. Pengarah','Kesiapan','Catatan Wawancara',
     'Halaqah','Keputusan','Nama Petugas','Tanggal Wawancara',
-    'Dibuat','Diperbarui'
+    'Dibuat','Diperbarui',
+    'Hobi','Cita-cita','Riwayat Penyakit','Alergi','Trauma'
   ];
   const rowsSiswa = siswa.map((s, i) => [
     i+1, s.id, s.tingkatan, s.jenisTest, s.namaLengkap, s.umur,
@@ -3303,7 +3031,8 @@ async function exportExcel() {
     s.halaqah ? `Halaqah ${s.halaqah}` : 'Belum Ditentukan',
     s.keputusan||'Menunggu', s.namaPetugas||'', s.tanggalWawancara||'',
     s.createdAt ? s.createdAt.split('T')[0] : '',
-    s.updatedAt ? s.updatedAt.split('T')[0] : ''
+    s.updatedAt ? s.updatedAt.split('T')[0] : '',
+    s.hobi||'', s.citaCita||'', s.kesehatan||'', s.alergi||'', s.trauma||''
   ]);
 
   // ── Sheet 2: Data Ortu/Wali ──
@@ -3315,7 +3044,8 @@ async function exportExcel() {
     'Catatan Wawancara Pendidikan',
     'Pembayaran Pangkal','SPP per Bulan','Catatan Pembiayaan',
     'Status Persetujuan','Nama Petugas','Tanggal Wawancara',
-    'Dibuat','Diperbarui'
+    'Dibuat','Diperbarui',
+    'Uang Pangkal','Buku & Perlengkapan','Riwayat Penyakit Anak','Alergi Anak','Trauma Anak'
   ];
   const rowsOrtu = ortu.map((o, i) => {
     const siswaData = o.siswaId ? siswa.find(s => s.id === o.siswaId) : null;
@@ -3332,7 +3062,8 @@ async function exportExcel() {
       o.catatanPembiayaan||'',
       o.statusPersetujuan||'Menunggu', o.namaPetugas||'', o.tanggalWawancara||'',
       o.createdAt ? o.createdAt.split('T')[0] : '',
-      o.updatedAt ? o.updatedAt.split('T')[0] : ''
+      o.updatedAt ? o.updatedAt.split('T')[0] : '',
+      pangkalOrtu(o), o.uangBuku||'', o.kesehatanAnak||'', o.alergiAnak||'', o.traumaAnak||''
     ];
   });
 
@@ -3372,9 +3103,7 @@ async function exportExcel() {
     ['Ditolak', siswa.filter(s=>s.keputusan==='Ditolak').length],
     [],
     ['PILIHAN SPP', ''],
-    ['Rp 800.000/bulan', ortu.filter(o=>o.spp==='800000').length],
-    ['Rp 900.000/bulan', ortu.filter(o=>o.spp==='900000').length],
-    ['Rp 1.000.000/bulan', ortu.filter(o=>o.spp==='1000000').length],
+    ...daftarSpp(ortu).map(n => [`${formatRupiah(n)}/bulan`, ortu.filter(o => Number(o.spp) === n).length]),
   ];
 
   // ── Build Workbook ──
@@ -3458,11 +3187,15 @@ async function importExcel(e) {
         pengarahLain: r[12]||'',
         kesiapan: r[13]||'',
         catatanWawancara: r[14]||'',
-        halaqah: r[15] ? String(r[15]).replace('Halaqah ','') : '',
+        halaqah: r[15] ? String(r[15]).replace(/Halaqah |Belum Ditentukan/, '') : '',
         keputusan: r[16]||'',
         namaPetugas: r[17]||'',
         tanggalWawancara: r[18]||'',
-        foto: '',
+        hobi: r[21]||'',
+        citaCita: r[22]||'',
+        kesehatan: r[23]||'',
+        alergi: r[24]||'',
+        trauma: r[25]||'',
         createdAt: r[19] ? new Date(r[19]).toISOString() : new Date().toISOString(),
         updatedAt: new Date().toISOString()
       }));
@@ -3494,7 +3227,11 @@ async function importExcel(e) {
           statusPersetujuan: r[18]||'',
           namaPetugas: r[19]||'',
           tanggalWawancara: r[20]||'',
-          foto: '',
+          uangPangkal: Number(r[23]) || null,
+          uangBuku: r[24]||'',
+          kesehatanAnak: r[25]||'',
+          alergiAnak: r[26]||'',
+          traumaAnak: r[27]||'',
           createdAt: r[21] ? new Date(r[21]).toISOString() : new Date().toISOString(),
           updatedAt: new Date().toISOString()
         };
@@ -3505,7 +3242,7 @@ async function importExcel(e) {
         `File berisi ${siswaImport.length} data siswa dan ${ortuImport.length} data ortu/wali. Data saat ini akan ditimpa. Lanjutkan?`,
         async () => {
           if (usingSupabase()) {
-            showToast('⏳ Menyimpan ke Supabase...', 2000);
+            showToast('Menyimpan ke Supabase...', 2000);
             try {
               if (siswaImport.length) await upsertSiswaBulkRemote(siswaImport);
               if (ortuImport.length) await upsertOrtuBulkRemote(ortuImport);
@@ -3517,7 +3254,7 @@ async function importExcel(e) {
           }
           DB.siswa = siswaImport;
           DB.ortu = ortuImport;
-          showToast(`Berhasil import ${siswaImport.length} siswa, ${ortuImport.length} ortu! (Foto tidak diimport)`);
+          showToast(`Berhasil import ${siswaImport.length} siswa, ${ortuImport.length} ortu!`);
           showPage('home');
         },
         'table_view', 'Import', 'btn-primary'
@@ -3603,10 +3340,6 @@ function renderPengaturan() {
         <button class="btn btn-outline btn-sm" onclick="document.getElementById('importExcelFilePgtr').click()"><span class="material-symbols-outlined" style="font-size:14px;vertical-align:middle;line-height:1">upload_file</span> Import Excel</button>
         <button class="btn btn-outline btn-sm" onclick="exportAllData()"><span class="material-symbols-outlined" style="font-size:14px;vertical-align:middle;line-height:1">cloud_download</span> Backup JSON</button>
         <button class="btn btn-outline btn-sm" onclick="document.getElementById('importFilePgtr').click()"><span class="material-symbols-outlined" style="font-size:14px;vertical-align:middle;line-height:1">cloud_upload</span> Restore JSON</button>
-      </div>
-      <div class="alert alert-warning" style="margin-top:10px;margin-bottom:0">
-        <span><span class="material-symbols-outlined" style="font-size:15px;vertical-align:middle;line-height:1;color:inherit;flex-shrink:0">warning</span></span>
-        <span>Excel <strong>tidak menyimpan foto</strong>. Gunakan Backup JSON untuk arsip lengkap termasuk foto.</span>
       </div>
       <input type="file" id="importFilePgtr"      accept=".json"      style="display:none" onchange="importData(event)">
       <input type="file" id="importExcelFilePgtr" accept=".xlsx,.xls" style="display:none" onchange="importExcel(event)">
