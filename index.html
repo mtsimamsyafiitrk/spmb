@@ -1158,19 +1158,11 @@ function ortuToRemoteRow(o) {
 }
 
 let _realtimeDebounceTimer = null;
-let _sppMigrated = false;
 
 async function loadSupabaseData({ rerender = true, force = false } = {}) {
   if (!usingSupabase() || isLoadingRemote) return;
   isLoadingRemote = true;
   try {
-    if (!_sppMigrated) {
-      try {
-        await supabaseClient.from('wawancara_ortu').update({ spp: 800000 }).eq('spp', 700000);
-        _sppMigrated = true;
-      } catch(e) { console.warn('migrasi spp 700→800:', e); }
-    }
-
     const lastSync = await getLastSync('last_full_sync');
     const isIncremental = !force && lastSync !== null;
 
