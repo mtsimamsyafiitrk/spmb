@@ -1933,6 +1933,7 @@ const BIAYA = {
   spp: [800000, 1000000, 1200000],
 };
 const HALAQAH = ["Qur'an Lanjut", "Qur'an Dasar", "Iqra'"];
+const PAISPAY_URL = 'https://mtsimamsyafiitrk.github.io/paispay/';
 const PANGKAL_LAMA = 5000000; // kesepakatan sebelum kolom uang_pangkal ada
 
 function pangkalOrtu(o) { return Number(o.uangPangkal) || PANGKAL_LAMA; }
@@ -2192,7 +2193,7 @@ function renderOrtuList() {
   });
   const filtered = filteredByTingkatan.filter(o => {
     const siswaData = siswa.find(s => s.id === o.siswaId);
-    return !q || [o.namaOrtu, o.noHpOrtu, o.hubunganOrtu, o.jenisTest, o.statusPersetujuan, siswaData?.namaLengkap, o.namaSiswaManual].some(v => normalizeText(v).includes(q));
+    return !q || [o.namaOrtu, o.noHpOrtu, o.hubunganOrtu, o.jenisTest, siswaData?.namaLengkap, o.namaSiswaManual].some(v => normalizeText(v).includes(q));
   });
 
   document.getElementById('main-content').innerHTML = `
@@ -2211,7 +2212,7 @@ function renderOrtuList() {
 
     <div class="search-box">
       <span class="material-symbols-outlined">search</span>
-      <input type="text" id="ortuSearchInput" placeholder="Cari nama wali, siswa, no HP, atau status..." value="${esc(ortuSearch)}" oninput="setOrtuSearch(this.value)">
+      <input type="text" id="ortuSearchInput" placeholder="Cari nama wali, siswa, atau no HP..." value="${esc(ortuSearch)}" oninput="setOrtuSearch(this.value)">
     </div>
 
     <div id="ortu-list">
@@ -2391,16 +2392,6 @@ function renderOrtuForm() {
       ], data.pembayaranPangkal)}
       ${pilihan('SPP per Bulan', 'spp', daftarSpp(data.spp ? [data] : []).map(n => [String(n), formatRupiah(n)]), data.spp)}
       <p class="text-small text-muted" style="margin:-8px 0 18px">Semua pilihan SPP mendapat pelayanan yang sama.</p>
-      ${pilihan('Uang Buku & Perlengkapan', 'uangBuku', ['Bersedia','Perlu Diskusi'], data.uangBuku, false)}
-    </div>
-
-    <div class="card">
-      <div class="card-title">Hasil</div>
-      ${pilihan('Status Persetujuan', 'statusPersetujuan', ['Setuju','Setuju Bersyarat','Menolak','Menunggu'], data.statusPersetujuan || 'Menunggu')}
-      <div class="form-group">
-        <label for="catatanPembiayaan">Catatan <span class="hint">(opsional)</span></label>
-        <textarea id="catatanPembiayaan">${esc(data.catatanPembiayaan)}</textarea>
-      </div>
     </div>
 
     ${tombolForm('saveOrtu()', "_editOrtuId=null; showPage(isAdmin() ? 'ortu' : 'home')")}
@@ -2474,11 +2465,8 @@ async function saveOrtu() {
     uangPangkal: _editOrtuId ? pangkalOrtu(lama) : BIAYA.pangkal,
     pembayaranPangkal,
     spp,
-    uangBuku: getRadioVal('uangBuku'),
-    catatanPembiayaan: document.getElementById('catatanPembiayaan').value,
     namaPetugas: lama.namaPetugas || currentUser?.email || '',
     tanggalWawancara: lama.tanggalWawancara || hariIni(),
-    statusPersetujuan: getRadioVal('statusPersetujuan'),
     createdAt: lama.createdAt || new Date().toISOString(),
     updatedAt: new Date().toISOString()
   };
@@ -2497,9 +2485,28 @@ async function saveOrtu() {
   }
   DB.ortu = list;
   if (!_editOrtuId) _jenisTestTerakhir = jenisTest;
+  const baru = !_editOrtuId;
   _editOrtuId = null;
   showToast(`Data ortu/wali disimpan!`);
   showPage(isAdmin() ? 'ortu' : 'home');
+  if (baru && bisaBayar(obj.siswaId)) {
+    showConfirm('Wawancara tersimpan', 'Lanjutkan ke pembayaran di PAISPAY? Kuitansi dibuat di sana.',
+      () => bukaPembayaran(obj.siswaId), 'payments', 'Lanjut ke Pembayaran', 'btn-primary');
+  }
+}
+
+// Pembayaran dan kuitansi dicatat di PAISPAY, yang hanya mengenal kelas 7-9
+function bisaBayar(siswaId) {
+  return /^MTs/.test(DB.siswa.find(s => s.id === siswaId)?.tingkatan || '') && DB.ortu.some(o => o.siswaId === siswaId);
+}
+
+function bukaPembayaran(siswaId) {
+  const o = DB.ortu.find(x => x.siswaId === siswaId);
+  const data = new URLSearchParams({
+    nama: DB.siswa.find(s => s.id === siswaId).namaLengkap, kelas: 7,
+    pendaftaran: BIAYA.pendaftaran, pangkal: pangkalOrtu(o), penyetor: o.namaOrtu,
+  });
+  window.open(PAISPAY_URL + '#bayar?' + data, 'paispay');
 }
 
 // ═══════════════════════════════════════════════════
@@ -2687,6 +2694,7 @@ function renderRekap() {
                   </div>
                 </div>
                 <div class="peserta-actions">
+                  ${bisaBayar(s.id) ? `<button class="btn-icon" onclick="bukaPembayaran('${s.id}')" title="Pembayaran" aria-label="Pembayaran"><span class="material-symbols-outlined" style="font-size:15px;vertical-align:middle;line-height:1">payments</span></button>` : ''}
                   ${isAdmin() ? `
                     <button class="btn-icon" onclick="printSiswa('${s.id}')" title="Print/PDF" aria-label="Print/PDF"><span class="material-symbols-outlined" style="font-size:15px;vertical-align:middle;line-height:1">print</span></button>
                     <button class="btn-icon" onclick="editSiswa('${s.id}')" title="Edit" aria-label="Edit"><span class="material-symbols-outlined" style="font-size:15px;vertical-align:middle;line-height:1">edit</span></button>
@@ -2842,11 +2850,6 @@ function printOrtu(id) {
         <div style="display:flex;margin-bottom:4px"><div style="width:180px;color:#555">SPP per Bulan</div><div style="font-weight:600">${o.spp ? formatRupiah(o.spp) : '—'}</div></div>
         ${o.uangBuku ? `<div style="display:flex;margin-bottom:4px"><div style="width:180px;color:#555">Buku & Perlengkapan</div><div>${esc(o.uangBuku)}</div></div>` : ''}
         ${o.catatanPembiayaan ? `<div style="margin-top:6px;font-size:11px"><strong>Catatan:</strong> ${o.catatanPembiayaan}</div>` : ''}
-      </div>
-
-      <div style="padding:12px;background:#f0f9f4;border:2px solid #1a5c3a;border-radius:6px;margin-bottom:20px;text-align:center">
-        <div style="font-size:11px;color:#555;margin-bottom:4px">Status Persetujuan</div>
-        <div style="font-size:16px;font-weight:700;color:${o.statusPersetujuan==='Setuju'?'#1a5c3a':o.statusPersetujuan==='Menolak'?'#c0392b':'#d97706'}">${o.statusPersetujuan||'Menunggu'}</div>
       </div>
 
       <div style="display:flex;gap:40px;margin-top:30px">
@@ -3044,7 +3047,7 @@ async function exportExcel() {
       o.pembayaranPangkal||'',
       o.spp ? formatRupiah(o.spp) : '',
       o.catatanPembiayaan||'',
-      o.statusPersetujuan||'Menunggu', o.namaPetugas||'', o.tanggalWawancara||'',
+      (o.statusPersetujuan||'').replace('Menunggu',''), o.namaPetugas||'', o.tanggalWawancara||'',
       o.createdAt ? o.createdAt.split('T')[0] : '',
       o.updatedAt ? o.updatedAt.split('T')[0] : '',
       pangkalOrtu(o), o.uangBuku||'', o.kesehatanAnak||'', o.alergiAnak||'', o.traumaAnak||''
