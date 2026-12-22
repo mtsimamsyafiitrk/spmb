@@ -449,6 +449,49 @@
   }
   #print-area { display: none; font-family: 'Plus Jakarta Sans', sans-serif; color: #111; }
 
+  /* ── SLIP TANDA DITERIMA (cetak A4) ── */
+  @page slip { size: A4; margin: 10mm; }
+  .slip {
+    page: slip; box-sizing: border-box; max-width: 190mm; min-height: 270mm; margin: 0 auto;
+    display: flex; flex-direction: column;
+    border: 1.5px solid var(--primary-dark); outline: 1px solid #b8933a; outline-offset: -5px;
+    color: var(--text); font-size: 11.5px; line-height: 1.45;
+    print-color-adjust: exact; -webkit-print-color-adjust: exact;
+  }
+  .slip-kop {
+    display: flex; align-items: center; gap: 16px; margin: 5px 5px 0; padding: 18px 26px;
+    background: var(--khatam) 0 -14px, var(--primary-dark); color: #fff;
+  }
+  .slip-logo { flex: 0 0 58px; height: 58px; color: var(--accent-light); }
+  .slip-logo img { width: 100%; height: 100%; object-fit: cover; border-radius: 999px; background: #fff; }
+  .slip-logo svg { width: 100%; height: 100%; }
+  .slip-kop strong { display: block; font: 600 19px/1.25 var(--display); word-spacing: .12em; }
+  .slip-kop div:nth-child(2) { flex: 1; }
+  .slip-kop .tahun { text-align: right; font: 600 17px/1.2 var(--display); color: var(--accent-light); white-space: nowrap; }
+  .slip-isi { flex: 1; display: flex; flex-direction: column; padding: 22px 32px 18px; }
+  .slip h2 { font: 700 30px/1.15 var(--display); color: var(--primary-dark); }
+  .slip .nama { margin-top: 12px; font: 600 20px/1.3 var(--display); word-spacing: .1em; color: var(--accent); overflow-wrap: anywhere; text-wrap: balance; }
+  .slip .identitas { margin-top: 2px; color: var(--text-muted); font-size: 12.5px; }
+  .slip h3 { font: 600 14.5px/1.3 var(--display); word-spacing: .12em; color: var(--primary); margin-bottom: 6px; }
+  .slip-kolom { display: grid; grid-template-columns: 1fr 1fr; gap: 0 30px; margin-top: 20px; }
+  .slip dl > div { display: grid; grid-template-columns: 40% 1fr; gap: 8px; padding: 4.5px 0; border-top: 1px solid var(--line); }
+  .slip dt { color: var(--text-muted); }
+  .slip dd { font-weight: 600; overflow-wrap: anywhere; }
+  .slip-bayar { margin-top: 22px; break-inside: avoid; }
+  .slip-bayar header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 7px; }
+  .slip-bayar header h3 { margin: 0; }
+  .slip-status { border: 1.5px solid currentColor; border-radius: 999px; padding: 2px 12px; font-weight: 700; font-size: 11.5px; color: #7a4d00; }
+  .slip-status.sudah { background: var(--primary); border-color: var(--primary); color: #fff; }
+  .slip table { width: 100%; border-collapse: collapse; }
+  .slip th { text-align: left; font-weight: 600; color: var(--text-muted); padding: 5px 10px; border-bottom: 1.5px solid var(--primary-dark); }
+  .slip td { padding: 6px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  .slip tr > :last-child { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; font-weight: 600; }
+  .slip tfoot td { background: var(--primary-light); color: var(--primary-dark); border-bottom: 0; font: 700 17px/1.3 var(--display); padding: 9px 10px; }
+  .slip .kuitansi { margin-top: 7px; color: var(--text-muted); }
+  .slip-ttd { display: grid; grid-template-columns: 1fr 1fr; gap: 60px; margin-top: auto; padding-top: 26px; text-align: center; break-inside: avoid; }
+  .slip-ttd b { display: block; margin-top: 54px; padding-top: 5px; border-top: 1px solid var(--text); overflow-wrap: anywhere; }
+  .slip-kaki { margin-top: 16px; text-align: center; font-size: 10px; color: var(--text-light); }
+
   /* ── LOGIN ── */
   .app-body.auth-mode .app-header,
   .app-body.auth-mode .bottom-nav { display: none; }
@@ -2640,34 +2683,47 @@ document.addEventListener('visibilitychange', () => {
 
 function cetakTandaTerima() {
   const s = DB.siswa.find(x => x.id === _terimaId), o = DB.ortu.find(x => x.siswaId === _terimaId), b = _terimaBayar;
-  const baris = (k, v) => `<div style="display:flex;margin-bottom:3px"><div style="width:170px;flex-shrink:0;color:#555">${k}</div><div style="overflow-wrap:anywhere">${esc(v || '—')}</div></div>`;
-  const judul = t => `<h3 style="font-size:12px;font-weight:700;text-transform:uppercase;color:#1a5c3a;border-bottom:1px solid #ddd;padding-bottom:3px;margin:12px 0 6px">${t}</h3>`;
-  const sel = 'padding:5px 8px;border:1px solid #ccc;text-align:left', kanan = sel + ';text-align:right;white-space:nowrap';
-  const ttd = (nama, ket) => `<div style="flex:1;text-align:center"><div style="border-bottom:1px solid #333;margin:48px 0 4px"></div><div style="font-size:11px;font-weight:600">${esc(nama)}</div><div style="font-size:10px;color:#666">${ket}</div></div>`;
+  const daftar = isi => `<dl>${isi.map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v || '—')}</dd></div>`).join('')}</dl>`;
   const printArea = document.getElementById('print-area');
   printArea.innerHTML = `
-    <div style="max-width:700px;margin:0 auto;padding:12px 20px;font-family:'Plus Jakarta Sans',sans-serif;color:#111;font-size:12px">
-      <div style="text-align:center;border-bottom:2px solid #1a5c3a;padding-bottom:10px">
-        <h2 style="font-family:Georgia,'Times New Roman',serif;font-size:18px;color:#1a5c3a;margin:0">PONDOK PESANTREN AL IMAM ASY-SYAFI'I TARAKAN</h2>
-        <p style="font-size:13px;font-weight:700;margin:4px 0 0">SLIP TANDA DITERIMA</p>
-        <p style="font-size:11px;color:#555;margin:2px 0 0">SPMB ${esc(DB.lembaga.tahunAjaran)}</p>
+    <article class="slip">
+      <div class="slip-kop">
+        <div class="slip-logo">${DB.logo ? `<img src="${esc(DB.logo)}" alt="">` : KHATAM_MARK}</div>
+        <div><strong>Pondok Pesantren Al Imam Asy-Syafi'i Tarakan</strong>Sistem Penerimaan Murid Baru</div>
+        <div class="tahun">${esc(DB.lembaga.tahunAjaran)}</div>
       </div>
-      ${judul('A. Santri')}
-      ${baris('Nama', s.namaLengkap)}${baris('Tingkatan', s.tingkatan)}${baris('Orang tua/wali', `${o.namaOrtu} (${o.hubunganOrtu || '—'})`)}${baris('Tanggal wawancara', formatTanggal(o.tanggalWawancara))}
-      ${judul('B. Hasil Wawancara Santri')}
-      ${baris("Membaca Al-Qur'an", s.bacaQuran)}${baris("Menghafal Al-Qur'an", s.hafalan)}${baris('Penempatan halaqah', s.halaqah || 'Belum Ditentukan')}${baris('Hobi', s.hobi)}${baris('Cita-cita', s.citaCita)}${baris('Riwayat penyakit', s.kesehatan)}${baris('Alergi', s.alergi)}${baris('Trauma', s.trauma)}
-      ${judul('C. Hasil Wawancara Orang Tua/Wali')}
-      ${baris('Riwayat penyakit anak', o.kesehatanAnak)}${baris('Alergi anak', o.alergiAnak)}${baris('Trauma anak', o.traumaAnak)}${baris('Komitmen dengan aturan', o.kerjasamaSanksi)}
-      ${judul('D. Pembayaran')}
-      <table style="width:100%;border-collapse:collapse;font-size:11px">
-        <thead><tr style="background:#f0f9f4"><th style="${sel}">Item</th><th style="${sel}">Yang dipilih</th><th style="${kanan}">Sudah dibayar</th></tr></thead>
-        <tbody>${barisPembayaran(o, b).map(([n, p, j]) => `<tr><td style="${sel}">${esc(n)}</td><td style="${sel}">${esc(p)}</td><td style="${kanan}">${!b ? 'Dicatat terpisah' : j ? formatRupiah(j) : 'Belum'}</td></tr>`).join('')}</tbody>
-        ${b ? `<tfoot><tr style="font-weight:700"><td style="${sel}" colspan="2">Total sudah dibayar</td><td style="${kanan}">${formatRupiah(b.total)}</td></tr></tfoot>` : ''}
-      </table>
-      ${b?.kuitansi.length ? `<p style="font-size:11px;margin:6px 0 0">Kuitansi: ${b.kuitansi.map(k => esc(`${k.no} (${k.tanggal}, ${formatRupiah(k.total)})`)).join('; ')}</p>` : ''}
-      <div style="display:flex;gap:40px;margin-top:10px;break-inside:avoid">${ttd(o.namaPetugas || 'Petugas Wawancara', 'Petugas')}${ttd(o.namaOrtu, 'Orang tua/wali')}</div>
-      <div style="margin-top:10px;text-align:center;font-size:10px;color:#777">Dicetak ${new Date().toLocaleString('id-ID')}. Pembayaran sesuai catatan saat slip dicetak.</div>
-    </div>`;
+      <div class="slip-isi">
+        <h2>Slip Tanda Diterima</h2>
+        <div class="nama">${esc(s.namaLengkap)}</div>
+        <p class="identitas">${esc(s.tingkatan)} · Wali: ${esc(o.namaOrtu)} (${esc(o.hubunganOrtu || '—')}) · Wawancara ${formatTanggal(o.tanggalWawancara)}</p>
+
+        <div class="slip-kolom">
+          <section><h3>Hasil Wawancara Santri</h3>${daftar([
+            ["Membaca Al-Qur'an", s.bacaQuran], ["Menghafal Al-Qur'an", s.hafalan], ['Halaqah', s.halaqah || 'Belum Ditentukan'],
+            ['Hobi', s.hobi], ['Cita-cita', s.citaCita], ['Riwayat penyakit', s.kesehatan], ['Alergi', s.alergi], ['Trauma', s.trauma],
+          ])}</section>
+          <section><h3>Hasil Wawancara Orang Tua/Wali</h3>${daftar([
+            ['Riwayat penyakit anak', o.kesehatanAnak], ['Alergi anak', o.alergiAnak], ['Trauma anak', o.traumaAnak], ['Komitmen dengan aturan', o.kerjasamaSanksi],
+          ])}</section>
+        </div>
+
+        <section class="slip-bayar">
+          <header><h3>Pembayaran</h3>${b ? `<span class="slip-status ${b.total ? 'sudah' : ''}">${b.total ? 'Sudah membayar' : 'Belum membayar'}</span>` : ''}</header>
+          <table>
+            <thead><tr><th>Item</th><th>Yang dipilih</th><th>Sudah dibayar</th></tr></thead>
+            <tbody>${barisPembayaran(o, b).map(([n, p, j]) => `<tr><td>${esc(n)}</td><td>${esc(p)}</td><td>${!b ? 'Dicatat terpisah' : j ? formatRupiah(j) : 'Belum'}</td></tr>`).join('')}</tbody>
+            ${b ? `<tfoot><tr><td colspan="2">Total sudah dibayar</td><td>${formatRupiah(b.total)}</td></tr></tfoot>` : ''}
+          </table>
+          ${b?.kuitansi.length ? `<p class="kuitansi">Kuitansi: ${b.kuitansi.map(k => esc(`${k.no} (${k.tanggal}, ${formatRupiah(k.total)})`)).join('; ')}</p>` : ''}
+        </section>
+
+        <div class="slip-ttd">
+          <div>Petugas<b>${esc(o.namaPetugas || 'Petugas Wawancara')}</b></div>
+          <div>Orang tua/wali<b>${esc(o.namaOrtu)}</b></div>
+        </div>
+        <p class="slip-kaki">Dicetak ${new Date().toLocaleString('id-ID')}. Pembayaran sesuai catatan saat slip dicetak.</p>
+      </div>
+    </article>`;
   printArea.style.display = 'block';
   window.print();
   setTimeout(() => { printArea.style.display = 'none'; }, 1000);
