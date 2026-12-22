@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>SPMB Al Imam Asy-Syafi'i 2026/2027</title>
+<title>SPMB Al Imam Asy-Syafi'i 2027/2028</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Reem+Kufi:wght@500;600;700&display=swap" rel="stylesheet"/>
 <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=swap" rel="stylesheet"/>
@@ -498,7 +498,7 @@
       <h1 id="header-title">Al Imam Asy-Syafi'i</h1>
       <p id="header-sub">Sistem Penerimaan Siswa Baru · Tarakan</p>
     </div>
-    <div class="header-badge" id="header-badge">2026/2027</div>
+    <div class="header-badge" id="header-badge">2027/2028</div>
     <div class="auth-user" id="authUserBox" style="display:none">
       <span class="role-pill" id="authRoleLabel">Petugas</span>
       <span id="authEmailLabel"></span>
@@ -942,7 +942,7 @@ const DB = {
     return JSON.parse(localStorage.getItem('spmb_lembaga') || JSON.stringify({
       nama: "Pondok Pesantren Al Imam Asy-Syafi'i",
       alamat: "Tarakan, Kalimantan Utara",
-      tahunAjaran: "2026/2027"
+      tahunAjaran: "2027/2028"
     }));
   },
   set lembaga(v) {
@@ -2733,7 +2733,7 @@ function printSiswa(id) {
       <div style="text-align:center; border-bottom:2px solid #1a5c3a; padding-bottom:12px; margin-bottom:16px">
         <div style="font-size:22px; margin-bottom:4px">🕌</div>
         <h2 style="font-family:Georgia,'Times New Roman',serif; font-size:18px; color:#1a5c3a; margin:0">PONDOK PESANTREN AL IMAM ASY-SYAFI'I TARAKAN</h2>
-        <p style="font-size:11px; color:#555; margin:4px 0 0">LEMBAR HASIL WAWANCARA SISWA — SPMB 2026/2027</p>
+        <p style="font-size:11px; color:#555; margin:4px 0 0">LEMBAR HASIL WAWANCARA SISWA — SPMB ${esc(DB.lembaga.tahunAjaran)}</p>
       </div>
 
 
@@ -2794,7 +2794,7 @@ function printSiswa(id) {
           <div style="font-size:10px;color:#666">Peserta / Siswa</div>
         </div>
       </div>
-      <div style="margin-top:16px;text-align:center;font-size:10px;color:#999">Dicetak: ${new Date().toLocaleString('id-ID')} · SPMB Al Imam Asy-Syafi'i Tarakan 2026/2027</div>
+      <div style="margin-top:16px;text-align:center;font-size:10px;color:#999">Dicetak: ${new Date().toLocaleString('id-ID')} · SPMB Al Imam Asy-Syafi'i Tarakan ${esc(DB.lembaga.tahunAjaran)}</div>
     </div>
   `;
 
@@ -2817,7 +2817,7 @@ function printOrtu(id) {
       <div style="text-align:center;border-bottom:2px solid #1a5c3a;padding-bottom:12px;margin-bottom:16px">
         <div style="font-size:22px;margin-bottom:4px">🕌</div>
         <h2 style="font-family:Georgia,'Times New Roman',serif;font-size:18px;color:#1a5c3a;margin:0">PONDOK PESANTREN AL IMAM ASY-SYAFI'I TARAKAN</h2>
-        <p style="font-size:11px;color:#555;margin:4px 0 0">LEMBAR PERSETUJUAN ORANG TUA / WALI SANTRI — SPMB 2026/2027</p>
+        <p style="font-size:11px;color:#555;margin:4px 0 0">LEMBAR PERSETUJUAN ORANG TUA / WALI SANTRI — SPMB ${esc(DB.lembaga.tahunAjaran)}</p>
       </div>
 
 
@@ -2875,7 +2875,7 @@ function printOrtu(id) {
           <div style="font-size:10px;color:#666">Orang Tua / Wali Santri</div>
         </div>
       </div>
-      <div style="margin-top:16px;text-align:center;font-size:10px;color:#999">Dicetak: ${new Date().toLocaleString('id-ID')} · SPMB Al Imam Asy-Syafi'i Tarakan 2026/2027</div>
+      <div style="margin-top:16px;text-align:center;font-size:10px;color:#999">Dicetak: ${new Date().toLocaleString('id-ID')} · SPMB Al Imam Asy-Syafi'i Tarakan ${esc(DB.lembaga.tahunAjaran)}</div>
     </div>
   `;
 
@@ -2894,7 +2894,7 @@ function printRekap() {
     <div style="max-width:700px;margin:0 auto;padding:20px;font-family:'Plus Jakarta Sans',sans-serif;color:#111;font-size:12px">
       <div style="text-align:center;border-bottom:2px solid #1a5c3a;padding-bottom:12px;margin-bottom:16px">
         <h2 style="font-family:Georgia,'Times New Roman',serif;font-size:18px;color:#1a5c3a;margin:0">PONDOK PESANTREN AL IMAM ASY-SYAFI'I TARAKAN</h2>
-        <p style="font-size:11px;color:#555;margin:4px 0 0">REKAPITULASI SPMB 2026/2027 · Dicetak: ${new Date().toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'})}</p>
+        <p style="font-size:11px;color:#555;margin:4px 0 0">REKAPITULASI SPMB ${esc(DB.lembaga.tahunAjaran)} · Dicetak: ${new Date().toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'})}</p>
       </div>
       <table style="width:100%;border-collapse:collapse;font-size:11px;margin-bottom:16px">
         <thead>
@@ -2942,7 +2942,7 @@ function exportAllData() {
     version: '1.1',
     exportedAt: new Date().toISOString(),
     institution: 'Pondok Pesantren Al Imam Asy-Syafi\'i Tarakan',
-    tahunAjaran: '2026/2027',
+    tahunAjaran: DB.lembaga.tahunAjaran,
     lembaga: DB.lembaga,
     logo: DB.logo,
     peserta: DB.peserta,
@@ -3073,7 +3073,7 @@ async function exportExcel() {
   const mtspi = siswa.filter(s=>s.tingkatan==='MTs Putri').length;
   const ma = siswa.filter(s=>s.tingkatan==='MA').length;
   const rowsRekap = [
-    ['REKAPITULASI SPMB AL IMAM ASY-SYAFI\'I TARAKAN 2026/2027'],
+    [`REKAPITULASI SPMB AL IMAM ASY-SYAFI'I TARAKAN ${DB.lembaga.tahunAjaran}`],
     [`Dicetak: ${today}`],
     [],
     ['RINGKASAN UMUM', ''],
@@ -3323,7 +3323,7 @@ function renderPengaturan() {
 
       <div class="form-group">
         <label for="settTahunAjaran">Tahun Ajaran</label>
-        <input type="text" id="settTahunAjaran" placeholder="Contoh: 2026/2027" value="${l.tahunAjaran}">
+        <input type="text" id="settTahunAjaran" placeholder="Contoh: 2027/2028" value="${l.tahunAjaran}">
         <p class="text-small text-muted" style="margin-top:5px"><span class="material-symbols-outlined" style="font-size:13px;vertical-align:middle;line-height:1">bolt</span> Perubahan langsung memperbarui badge di header.</p>
       </div>
 
