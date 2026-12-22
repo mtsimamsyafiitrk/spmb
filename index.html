@@ -1575,7 +1575,10 @@ function showPage(page) {
   else if (page === 'siswa') renderSiswaList();
   else if (page === 'siswa-form') renderSiswaForm();
   else if (page === 'ortu') renderOrtuList();
-  else if (page === 'ortu-form') renderOrtuForm();
+  else if (page === 'ortu-form') {
+    renderOrtuForm();
+    muatUangBuku().then(() => { const el = document.getElementById('biaya-buku'); if (el) el.textContent = teksUangBuku(); });
+  }
   else if (page === 'rekap') renderRekap();
   else if (page === 'terima') renderTandaTerima();
   else if (page === 'pengaturan') renderPengaturan();
@@ -1981,6 +1984,18 @@ const HALAQAH = ["Qur'an Lanjut", "Qur'an Dasar", "Iqra'"];
 const PAISPAY_URL = 'https://mtsimamsyafiitrk.github.io/paispay/';
 const PAISPAY_API = 'https://urlooswvcbmixzercsoc.supabase.co';
 const PAISPAY_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InVybG9vc3d2Y2JtaXh6ZXJjc29jIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzI4MzA1NjAsImV4cCI6MjA4ODQwNjU2MH0.Lpcqce_6NHZF3wJnJa-kkMvMTEzb3Mqrb0bP4HO_6DQ'; // kunci publik, sama dengan di repo paispay
+
+// Harga buku kelas 7 diatur admin di PAISPAY; null = belum terbaca
+let uangBuku = null;
+async function muatUangBuku() {
+  try {
+    const r = await fetch(`${PAISPAY_API}/rest/v1/settings?select=value&key=eq.payItems`, { cache: 'no-store', headers: { apikey: PAISPAY_KEY } });
+    if (!r.ok) throw new Error('PAISPAY ' + r.status);
+    const item = (await r.json())[0]?.value?.find(i => i.id === 'buku');
+    uangBuku = Number(item?.amount) || null;
+  } catch (e) { console.error('muatUangBuku:', e); }
+}
+const teksUangBuku = () => uangBuku ? formatRupiah(uangBuku) : 'Sesuai data PAISPAY';
 const PANGKAL_LAMA = 5000000; // kesepakatan sebelum kolom uang_pangkal ada
 
 function pangkalOrtu(o) { return Number(o.uangPangkal) || PANGKAL_LAMA; }
@@ -2431,7 +2446,7 @@ function renderOrtuForm() {
         <div><dt>Pendaftaran</dt><dd>${formatRupiah(BIAYA.pendaftaran)}</dd></div>
         <div><dt>Uang pangkal</dt><dd>${formatRupiah(pangkal)}</dd>
           <small>Bisa diangsur selama satu semester awal, dengan uang muka ${formatRupiah(BIAYA.uangMuka)} sebelum ${formatTanggal(BIAYA.batasUangMuka)}.</small></div>
-        <div><dt>Buku &amp; perlengkapan semester 1 kelas 7</dt><dd>Nominal menyusul</dd></div>
+        <div><dt>Buku &amp; perlengkapan semester 1 kelas 7</dt><dd id="biaya-buku">${teksUangBuku()}</dd></div>
       </dl>
       ${pilihan('Pembayaran Uang Pangkal', 'pembayaranPangkal', [
         ['Lunas', `Lunas ${formatRupiah(pangkal)}`],
@@ -2628,7 +2643,7 @@ function barisPembayaran(o, bayar) {
     ['Pendaftaran', formatRupiah(BIAYA.pendaftaran), ambil('pendaftaran')],
     ['Uang pangkal', `${formatRupiah(pangkalOrtu(o))} (${p.pangkal})`, ambil('pangkal')],
     ['SPP', p.spp, ambil('spp')],
-    ['Buku & perlengkapan semester 1 kelas 7', 'Nominal menyusul', ambil('buku')],
+    ['Buku & perlengkapan semester 1 kelas 7', teksUangBuku(), ambil('buku')],
     ...Object.values(item).filter(i => i.jumlah > 0).map(i => [i.nama, '—', i.jumlah]),
   ];
 }
@@ -2661,7 +2676,7 @@ async function renderTandaTerima() {
   if (!paispay) { gambar('Tidak lewat PAISPAY', 'Pembayaran MA dicatat terpisah dan tidak tampil di sini.', 'badge-offline'); return; }
   gambar('Memeriksa…', 'Membaca pembayaran di PAISPAY.', 'badge-offline');
   let hasil;
-  try { hasil = await bacaPaispay(s.namaLengkap); }
+  try { [hasil] = await Promise.all([bacaPaispay(s.namaLengkap), muatUangBuku()]); }
   catch (e) { console.error('bacaPaispay:', e); hasil = { status: 'gagal' }; }
   if (seq !== _terimaSeq || currentPage !== 'terima') return;
 
