@@ -863,6 +863,7 @@ async function idbPutAll(storeName, items) {
     return new Promise((resolve, reject) => {
       const tx = db.transaction(storeName, 'readwrite');
       const store = tx.objectStore(storeName);
+      store.clear(); // tanpa ini, data yang sudah dihapus muncul lagi saat aplikasi dibuka ulang
       items.forEach(item => store.put(item));
       tx.oncomplete = () => resolve();
       tx.onerror = e => reject(e.target.error);
@@ -1198,10 +1199,17 @@ async function loadSupabaseData({ rerender = true, force = false } = {}) {
       ortuQ    = ortuQ.gt('updated_at', lastSync);
     }
 
-    const [pesertaRes, siswaRes, ortuRes] = await Promise.all([pesertaQ, siswaQ, ortuQ]);
+    // Sinkron bertahap tidak melihat data yang dihapus, jadi daftar ID server ikut diambil untuk dicocokkan
+    const idQ = isIncremental ? [
+      supabaseClient.from('peserta').select('id'),
+      supabaseClient.from('wawancara_santri').select('id:peserta_id'),
+      supabaseClient.from('wawancara_ortu').select('id:peserta_id'),
+    ] : [];
+    const [pesertaRes, siswaRes, ortuRes, ...idRes] = await Promise.all([pesertaQ, siswaQ, ortuQ, ...idQ]);
     if (pesertaRes.error) throw pesertaRes.error;
     if (siswaRes.error)   throw siswaRes.error;
     if (ortuRes.error)    throw ortuRes.error;
+    idRes.forEach(r => { if (r.error) throw r.error; });
 
     const now = new Date().toISOString();
 
@@ -1253,6 +1261,16 @@ async function loadSupabaseData({ rerender = true, force = false } = {}) {
         const idx = _memCache.ortu.findIndex(x => x.id === o.id);
         if (idx >= 0) _memCache.ortu[idx] = o; else _memCache.ortu.push(o);
       });
+    }
+
+    const cocok = idRes.every((r, i) => {
+      const lokal = [_memCache.peserta, _memCache.siswa, _memCache.ortu][i];
+      const ids = new Set(r.data.map(x => x.id));
+      return ids.size === lokal.length && lokal.every(x => ids.has(x.id));
+    });
+    if (!cocok) {
+      isLoadingRemote = false;
+      return await loadSupabaseData({ rerender, force: true });
     }
 
     // Persist to IndexedDB (non-blocking)
@@ -1431,15 +1449,11 @@ async function upsertOrtuBulkRemote(ortuList) {
 
 async function deleteAllRemote() {
   if (!usingSupabase()) return;
-  // Hapus semua record wawancara + peserta
-  const [r1, r2, r3] = await Promise.all([
-    supabaseClient.from('wawancara_santri').delete().gte('created_at', '1970-01-01'),
-    supabaseClient.from('wawancara_ortu').delete().gte('created_at', '1970-01-01'),
-    supabaseClient.from('peserta').delete().gte('created_at', '1970-01-01'),
-  ]);
-  if (r1.error) throw r1.error;
-  if (r2.error) throw r2.error;
-  if (r3.error) throw r3.error;
+  // Berurutan: wawancara merujuk ke peserta, jadi peserta dihapus terakhir
+  for (const tabel of ['wawancara_santri', 'wawancara_ortu', 'peserta']) {
+    const { error } = await supabaseClient.from(tabel).delete().gte('created_at', '1970-01-01');
+    if (error) throw error;
+  }
 }
 
 async function deleteAllPesertaRemote() {
