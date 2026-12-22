@@ -488,7 +488,7 @@
   /* ── SLIP TANDA DITERIMA (cetak A4) ── */
   @page slip { size: A4; margin: 10mm; }
   .slip {
-    page: slip; box-sizing: border-box; max-width: 190mm; min-height: 270mm; margin: 0 auto;
+    page: slip; box-sizing: border-box; max-width: 188mm; min-height: 270mm; margin: 0 auto;
     display: flex; flex-direction: column;
     border: 1.5px solid var(--primary-dark); outline: 1px solid #b8933a; outline-offset: -5px;
     color: var(--text); font-size: 11.5px; line-height: 1.45;
@@ -2473,7 +2473,6 @@ function renderOrtuForm() {
   const data = isEdit ? DB.ortu.find(o => o.id === _editOrtuId) || {} : {};
   const beasiswaPangkal = data.pembayaranPangkal === 'Beasiswa';
   const pangkal = isEdit && !beasiswaPangkal ? pangkalOrtu(data) : BIAYA.pangkal;
-  const sisaPangkal = pangkal - BIAYA.uangMuka;
 
   document.getElementById('main-content').innerHTML = `
     <div class="page-header">
@@ -2547,12 +2546,12 @@ function renderOrtuForm() {
       <dl class="biaya">
         <div><dt>Pendaftaran</dt><dd>${formatRupiah(BIAYA.pendaftaran)}</dd></div>
         <div><dt>Uang pangkal</dt><dd>${formatRupiah(pangkal)}</dd>
-          <small>Bisa diangsur selama satu semester awal, dengan uang muka ${formatRupiah(BIAYA.uangMuka)} sebelum ${formatTanggal(BIAYA.batasUangMuka)}.</small></div>
+          <small>Bisa diangsur selama 1 semester kelas 7, dengan uang muka ${formatRupiah(BIAYA.uangMuka)} sebelum ${formatTanggal(BIAYA.batasUangMuka)}.</small></div>
         <div><dt>Buku &amp; perlengkapan semester 1 kelas 7</dt><dd id="biaya-buku">${teksUangBuku()}</dd></div>
       </dl>
       ${pilihanBiaya('Pembayaran Uang Pangkal', 'pembayaranPangkal', [
         ['Lunas', `Lunas ${formatRupiah(pangkal)}`],
-        ['Angsur', `Uang muka ${formatRupiah(BIAYA.uangMuka)}, sisa ${formatRupiah(sisaPangkal)} diangsur`],
+        'Angsur',
       ], data.pembayaranPangkal, beasiswaPangkal ? pangkalOrtu(data) : null)}
       ${pilihanBiaya('SPP per Bulan', 'spp', daftarSpp([data]).map(n => [String(n), formatRupiah(n)]), data.spp, sppBeasiswa(data) ? data.spp : null)}
       <p class="text-small text-muted" style="margin:-8px 0 18px">Semua pilihan SPP mendapat pelayanan yang sama.</p>
@@ -2680,7 +2679,7 @@ function pilihanPembayaran(o) {
   const pangkal = pangkalOrtu(o);
   return {
     pangkal: o.pembayaranPangkal === 'Lunas' ? 'Lunas' : o.pembayaranPangkal === 'Beasiswa' ? BEASISWA
-      : `Uang muka ${formatRupiah(BIAYA.uangMuka)}, sisa ${formatRupiah(pangkal - BIAYA.uangMuka)} diangsur`,
+      : `Angsur, batas angsuran selama 1 semester kelas 7, uang muka ${formatRupiah(BIAYA.uangMuka)}`,
     spp: !o.spp ? '—' : `${formatRupiah(o.spp)}/bulan${sppBeasiswa(o) ? ` (${BEASISWA})` : ''}`,
   };
 }
@@ -3180,7 +3179,7 @@ function printOrtu(id) {
       <div style="margin-bottom:16px;padding:12px;background:#fffbeb;border:1px solid #fde68a;border-radius:6px">
         <h3 style="font-size:12px;font-weight:700;text-transform:uppercase;color:#d97706;margin-bottom:8px">D. Kesepakatan Pembiayaan</h3>
         <div style="display:flex;margin-bottom:4px"><div style="width:180px;color:#555">Uang Pendaftaran</div><div style="font-weight:600">${formatRupiah(BIAYA.pendaftaran)}</div></div>
-        <div style="display:flex;margin-bottom:4px"><div style="width:180px;color:#555">Uang Pangkal</div><div style="font-weight:600">${formatRupiah(pangkalOrtu(o))} (${o.pembayaranPangkal==='Lunas' ? 'Dibayar Lunas' : o.pembayaranPangkal==='Beasiswa' ? BEASISWA : `Uang muka ${formatRupiah(BIAYA.uangMuka)}${o.uangPangkal === BIAYA.pangkal ? ` sebelum ${formatTanggal(BIAYA.batasUangMuka)}` : ''}, sisa ${formatRupiah(pangkalOrtu(o) - BIAYA.uangMuka)} diangsur`})</div></div>
+        <div style="display:flex;margin-bottom:4px"><div style="width:180px;color:#555">Uang Pangkal</div><div style="font-weight:600">${formatRupiah(pangkalOrtu(o))} (${o.pembayaranPangkal==='Lunas' ? 'Dibayar Lunas' : o.pembayaranPangkal==='Beasiswa' ? BEASISWA : `Angsur, batas angsuran selama 1 semester kelas 7, uang muka ${formatRupiah(BIAYA.uangMuka)}${o.uangPangkal === BIAYA.pangkal ? ` sebelum ${formatTanggal(BIAYA.batasUangMuka)}` : ''}`})</div></div>
         <div style="display:flex;margin-bottom:4px"><div style="width:180px;color:#555">SPP per Bulan</div><div style="font-weight:600">${teksSpp(o)}</div></div>
         ${o.uangBuku ? `<div style="display:flex;margin-bottom:4px"><div style="width:180px;color:#555">Buku & Perlengkapan</div><div>${esc(o.uangBuku)}</div></div>` : ''}
         ${o.catatanPembiayaan ? `<div style="margin-top:6px;font-size:11px"><strong>Catatan:</strong> ${esc(o.catatanPembiayaan)}</div>` : ''}
