@@ -1,6 +1,6 @@
--- Database SPMB 2027/2028. Jalankan di SQL Editor pada project Supabase BARU,
--- SETELAH akun admin dan petugas dibuat di Authentication > Users.
--- Aman dijalankan ulang, misalnya setelah menambah akun petugas. Tidak menghapus data.
+-- Database SPMB 2027/2028, menumpang di project Supabase formujiantahfidzquran.
+-- Tidak menyentuh tabel ujian tahfidz. Aman dijalankan ulang; tidak menghapus data.
+-- Akun baru dibuat di Authentication > Users, lalu didaftarkan lewat perintah di akhir berkas.
 BEGIN;
 
 -- ── Tabel ──────────────────────────────────────────────────────────
@@ -79,12 +79,6 @@ CREATE TABLE IF NOT EXISTS privat.staf (
   peran   text NOT NULL CHECK (peran IN ('admin', 'petugas'))
 );
 
--- Sama dengan aturan di aplikasi: email yang memuat "admin" adalah admin
-INSERT INTO privat.staf (user_id, peran)
-SELECT id, CASE WHEN email ILIKE '%admin%' THEN 'admin' ELSE 'petugas' END
-FROM auth.users WHERE email IS NOT NULL
-ON CONFLICT (user_id) DO NOTHING;
-
 CREATE OR REPLACE FUNCTION privat.peran() RETURNS text
 LANGUAGE sql STABLE SECURITY DEFINER SET search_path = ''
 AS $$ SELECT peran FROM privat.staf WHERE user_id = (SELECT auth.uid()) $$;
@@ -127,5 +121,11 @@ END $$;
 
 COMMIT;
 
--- Hasil: pastikan hanya akun yang Anda kenal yang muncul, dan ada minimal satu admin
-SELECT u.email, s.peran FROM privat.staf s JOIN auth.users u ON u.id = s.user_id ORDER BY s.peran, u.email;
+-- ── Mendaftarkan akun SPMB ─────────────────────────────────────────
+-- Isi email yang sudah dibuat, hapus tanda komentar, lalu jalankan.
+-- Sama dengan aturan di aplikasi: email yang memuat "admin" menjadi admin.
+--
+-- INSERT INTO privat.staf (user_id, peran)
+-- SELECT id, CASE WHEN email ILIKE '%admin%' THEN 'admin' ELSE 'petugas' END
+-- FROM auth.users WHERE email IN ('email1@contoh.id', 'email2@contoh.id')
+-- ON CONFLICT (user_id) DO NOTHING;
